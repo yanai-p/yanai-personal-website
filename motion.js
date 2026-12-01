@@ -7,12 +7,14 @@
   const scene = document.querySelector('.build-story');
   const stage = document.querySelector('.build-stage');
   const buildingArt = document.querySelector('.build-art');
+  const heroScene = scene.classList.contains('construction-hero');
   // Pause decorative site activity whenever the scene leaves the viewport.
   new IntersectionObserver(([entry]) => {
     scene.classList.toggle('scene-visible', entry.isIntersecting);
   }, {threshold: 0}).observe(scene);
   const layers = [...document.querySelectorAll('.building-level')];
-  layers.forEach((layer,index)=>layer.style.setProperty('--floor-order',index));
+  // Each neighboring building has its own bottom-to-top sequence.
+  layers.filter(layer=>!layer.closest('.neighbor-building')).forEach((layer,index)=>layer.style.setProperty('--floor-order',index));
   const chapters = [...document.querySelectorAll('button[data-chapter]')];
   const stories = [...document.querySelectorAll('.build-caption')];
   const line = document.querySelector('.reading-progress');
@@ -75,12 +77,13 @@
   mobileTrack.className = 'build-mobile-track';
   mobileFrame.className = 'build-mobile-frame';
   mobileTrack.append(mobileFrame); mobileTrack.hidden = true;
-  const homes = [chapterBar, buildingArt, captionBox, buildNext].map(node => {
+  const homes = (heroScene ? [chapterBar, buildingArt, captionBox] : [chapterBar, buildingArt, captionBox, buildNext]).map(node => {
     const marker = document.createComment('building responsive home');
     node.before(marker); return {node, marker};
   });
-  stage.append(mobileTrack);
+  stage.insertBefore(mobileTrack, stage.querySelector('.hero-trust'));
   let mobileScene = false, sceneTop = 0, sceneViewport = innerHeight, sceneMetricsDirty = true;
+  let heroHeaderHeight = 86, heroScrollStep = 100;
   // A small-viewport probe remains stable while browser toolbars expand/collapse.
   const viewportProbe = document.createElement('div');
   viewportProbe.className = 'build-viewport-probe'; viewportProbe.setAttribute('aria-hidden','true');
@@ -92,10 +95,12 @@
       scene.classList.toggle('build-mobile', compact);
       mobileTrack.hidden = !compact;
       if (compact) {
-        mobileFrame.append(chapterBar, buildingArt, captionBox);
-        mobileTrack.after(buildNext);
+        mobileFrame.append(...(heroScene ? [buildingArt, chapterBar, captionBox] : [chapterBar, buildingArt, captionBox]));
+        if (!heroScene) mobileTrack.after(buildNext);
       } else homes.forEach(({node,marker}) => marker.after(node));
     }
+    heroHeaderHeight = document.querySelector('.header').getBoundingClientRect().height || 86;
+    heroScrollStep = parseFloat(getComputedStyle(scene).getPropertyValue('--hero-scroll-step')) || 100;
     if (!compact) return;
     const stableHeight = viewportProbe.getBoundingClientRect().height || innerHeight;
     sceneViewport = stableHeight;
@@ -113,6 +118,7 @@
     scene.dataset.chapter = index;
     chapters.forEach((button, i) => {
       button.setAttribute('aria-selected', String(i === index));
+      button.classList.toggle('is-complete', i < index);
       button.tabIndex = i === index ? 0 : -1;
     });
     stories.forEach((story, i) => { story.hidden = i !== index; });
@@ -155,6 +161,13 @@
           if (activeChapter === 2 && progress > .56) next = 2;
           setChapter(next);
       } else {
+      if (heroScene) {
+        // Start counting at the opening position below the header. Each normal
+        // wheel movement reaches the next phase; two short steps release the
+        // sticky scene. Keep native scrolling, including fast scrolls and reversals.
+        const distance = Math.max(0, heroHeaderHeight - bounds.top);
+        setChapter(distance < heroScrollStep * .5 ? 0 : distance < heroScrollStep * 1.5 ? 1 : 2);
+      } else {
       // Track the illustration, not the section heading. On mobile the heading
       // is far above the art; using it completed the building before it was seen.
       const start = viewport * .8;
@@ -163,6 +176,7 @@
       const end = -viewport * .075;
       const progress = clamp((start - artBounds.top) / Math.max(1, start - end));
       paintBuilding(progress);
+      }
       }
     }
     if (ribbonBounds && ribbonBounds.bottom > 0 && ribbonBounds.top < viewport) {
@@ -187,10 +201,15 @@
   toggle.addEventListener('click', () => { paused = !paused;savedMotion=paused?'reduced':'full';try{sessionStorage.setItem('yanai-motion',savedMotion);}catch{} updateMotion(); });
   preference.addEventListener('change', () => { paused = preference.matches||savedMotion==='reduced'; updateMotion(); });
   chapters.forEach((button, i) => {
-    function select() { manual = true; manualScrollOrigin = scrollY; paintBuilding([.1,.5,1][i]); }
+    function select() { manual = true; manualScrollOrigin = scrollY; chapterBar.classList.remove('is-tooltip-dismissed'); paintBuilding([.1,.5,1][i]); }
     button.addEventListener('click', select);
+    button.addEventListener('pointerenter', () => chapterBar.classList.remove('is-tooltip-dismissed'));
+    button.addEventListener('focus', () => chapterBar.classList.remove('is-tooltip-dismissed'));
     button.addEventListener('keydown', event => {
       let next;
+      if (event.key === 'Escape') { chapterBar.classList.add('is-tooltip-dismissed'); return; }
+      if (event.key === 'ArrowDown') next = (i + 1) % chapters.length;
+      if (event.key === 'ArrowUp') next = (i + chapters.length - 1) % chapters.length;
       if (event.key === 'ArrowLeft') next = (i + (root.dir === 'rtl' ? 1 : chapters.length - 1)) % chapters.length;
       if (event.key === 'ArrowRight') next = (i + (root.dir === 'rtl' ? chapters.length - 1 : 1)) % chapters.length;
       if (event.key === 'Home') next = 0;

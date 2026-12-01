@@ -170,8 +170,12 @@ document.querySelector('#welcome-next').addEventListener('click',()=>{
  projectStage.value=value;projectStage.dispatchEvent(new Event('change',{bubbles:true}));
  projectStageChosen=hadExplicitFormChoice;
 });
+// The Hero action sits above the illustration on phones. Scrolling back to it
+// may animate the scene, but must retain the visitor's explicit stage choice.
+let chosenBuildChapter=null;
+document.querySelectorAll('button[data-chapter]').forEach(button=>button.addEventListener('click',()=>{chosenBuildChapter=Number(button.dataset.chapter);}));
 document.querySelector('.build-next').addEventListener('click',()=>{
- const chapter=Number(document.querySelector('.build-story').dataset.chapter)||0;
+ const chapter=chosenBuildChapter??(Number(document.querySelector('.build-story').dataset.chapter)||0);
  suggestProjectStage(['יסודות','שלד','גמר'][chapter]);
 });
 document.addEventListener('click',event=>{

@@ -120,61 +120,21 @@ function showTrade(index,focus=false){
  if(focus)tradeTabs[index].focus({preventScroll:true});
 }
 tradeTabs.forEach((tab,i)=>{tab.addEventListener('click',()=>showTrade(i));tab.addEventListener('keydown',event=>{let next;if(event.key==='ArrowLeft')next=(i+(document.documentElement.dir==='rtl'?1:3))%4;if(event.key==='ArrowRight')next=(i+(document.documentElement.dir==='rtl'?3:1))%4;if(event.key==='Home')next=0;if(event.key==='End')next=3;if(next!==undefined){event.preventDefault();showTrade(next,true);}});});
-const video=document.querySelector('#hero-video');
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let videoLoaded=false,visibleVideo=false,siteMotionPaused=false,playPending=false,videoFailed=false;
-try { siteMotionPaused=sessionStorage.getItem('yanai-motion')==='reduced'; } catch {}
-const conserveData=navigator.connection?.saveData===true;
-const shouldPlayVideo=()=>visibleVideo&&!document.hidden&&!siteMotionPaused&&!motionPreference.matches&&!conserveData&&!videoFailed;
-function syncVideoPlayback(){
- if(!shouldPlayVideo()){video.pause();return;}
- if(!videoLoaded){
-  videoLoaded=true;
-  // Once motion/data preferences permit playback, let the browser buffer ahead.
-  video.preload='auto';
-  video.querySelectorAll('source').forEach(source=>source.src=source.dataset.src);
-  video.load();
- }
- if(playPending||!video.paused)return;
- playPending=true;
- video.play().catch(()=>{
-  // Autoplay can be denied; the matching poster stays visible without a broken control.
- }).finally(()=>{
-  playPending=false;
-  // A visibility or motion change may occur while play() is still pending.
-  if(!shouldPlayVideo())video.pause();
- });
-}
-document.addEventListener('site-motion-change',event=>{siteMotionPaused=event.detail.paused;if(siteMotionPaused)finishTradeTransition();syncVideoPlayback();});
-new IntersectionObserver(([entry])=>{visibleVideo=entry.isIntersecting;syncVideoPlayback();},{threshold:.15}).observe(video);
-document.addEventListener('visibilitychange',syncVideoPlayback);
-motionPreference.addEventListener('change',()=>{if(motionPreference.matches)finishTradeTransition();syncVideoPlayback();});
-video.addEventListener('error',()=>{videoFailed=true;video.pause();});
+let siteMotionPaused=false;
+try {siteMotionPaused=sessionStorage.getItem('yanai-motion')==='reduced';} catch {}
+document.addEventListener('site-motion-change',event=>{siteMotionPaused=event.detail.paused;if(siteMotionPaused)finishTradeTransition();});
+motionPreference.addEventListener('change',()=>{if(motionPreference.matches)finishTradeTransition();});
 const viewer=document.querySelector('#photo-viewer');
 document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListener('click',()=>{viewer.querySelector('img').src=button.dataset.photo;viewer.querySelector('img').alt=button.querySelector('img').alt;viewer.showModal();}));
 viewer.querySelector('button').addEventListener('click',()=>viewer.close());
 viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close();});
 const mobileBar=document.querySelector('.mobile-contact');
 const floatingContact=document.querySelector('.floating-contact');
-let contactVisible=false,footerVisible=false,contactPositionFrame=0,contactTravel=224;
-function measureContactTravel(){
- // Layout offsets ignore the film's entrance transform, keeping the slot stable.
- const layoutTop=element=>{let top=0;for(let node=element;node;node=node.offsetParent)top+=node.offsetTop;return top;};
- const actionTop=layoutTop(document.querySelector('.hero-actions-row'));
- const film=document.querySelector('.cinema-film');
- const filmBottom=layoutTop(film)+film.offsetHeight;
- const size=floatingContact.offsetHeight||48;
- const bottom=Number.parseFloat(getComputedStyle(floatingContact).bottom)||10;
- // Use the actual free space below the film, not an arbitrary viewport offset.
- // In the compact mobile hero the film is behind the headline. Park the
- // floating icon beside the secondary action, away from the service copy.
- const startTop=window.innerWidth<=600
-  ?actionTop+document.querySelector('.hero-actions-row>.button').offsetHeight+10
-  :(filmBottom+actionTop-size)/2;
- contactTravel=window.innerHeight-bottom-size-startTop;
- floatingContact.style.setProperty('--contact-start-offset',`${-contactTravel}px`);
- mobileBarState();
-}
+let contactVisible=false,footerVisible=false,contactPositionFrame=0;
+// Start near the bottom safe area, independent of hero height, language and
+// browser toolbars. The same control settles just 16px into the bottom tray.
+const contactTravel=16;
 function positionFloatingContact(){
  contactPositionFrame=0;
  const progress=Math.min(1,Math.max(0,window.scrollY/500));
@@ -196,11 +156,8 @@ function mobileBarState(){
 }
 new IntersectionObserver(entries=>{contactVisible=entries[0].isIntersecting;document.querySelector('#contact').classList.toggle('contact-visible',contactVisible);mobileBarState();},{threshold:0}).observe(document.querySelector('#contact'));
 new IntersectionObserver(entries=>{footerVisible=entries[0].isIntersecting;mobileBarState();},{threshold:0}).observe(document.querySelector('footer'));
-measureContactTravel();positionFloatingContact();
-window.addEventListener('resize',measureContactTravel,{passive:true});
-window.addEventListener('load',measureContactTravel,{once:true});
-document.fonts?.ready.then(measureContactTravel);
-document.addEventListener('site-language-change',measureContactTravel);
+positionFloatingContact();
+window.addEventListener('resize',mobileBarState,{passive:true});
 window.addEventListener('scroll',mobileBarState,{passive:true});document.addEventListener('focusin',mobileBarState);document.addEventListener('focusout',()=>requestAnimationFrame(mobileBarState));mobileBarState();
 
 const steps=[...document.querySelectorAll('.steps li')];

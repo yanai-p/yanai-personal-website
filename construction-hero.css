@@ -1,0 +1,158 @@
+/* The construction story is the opening. One scene and one set of controls. */
+.construction-hero{--hero-gutter:max(32px,calc((100vw - 1760px)/2));--hero-scroll-step:100px;--hero-finish-hold:12px;isolation:isolate;scroll-margin-top:86px}
+.hero-anchor{position:absolute;inset-block-start:0;scroll-margin-top:86px}
+.construction-hero .build-stage{grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr);column-gap:48px;row-gap:12px;padding:18px var(--hero-gutter) 0;min-height:calc(100svh - 86px);overflow:clip}
+.construction-hero .build-copy{max-width:600px;align-self:center}
+.construction-hero .build-copy>.eyebrow{color:#bfcebd;margin-bottom:24px;font-size:13px}
+.construction-hero h1{font-size:clamp(44px,min(5.3vw,8.8svh),86px);line-height:1.12;letter-spacing:-2.5px;margin:0 0 24px;color:#f7f8ee}
+.construction-hero .hero-line{display:block;overflow:visible}
+.construction-hero h1 em{position:relative;display:inline-block;font-style:normal;color:var(--lime);text-decoration:none}
+.construction-hero h1 em::after{content:'';position:absolute;inset-inline:-.035em;inset-block-end:-.055em;height:.2em;pointer-events:none;background:var(--lime);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 28' preserveAspectRatio='none'%3E%3Cpath d='M3 18C76 4 205 0 312 7C319 7 320 10 313 12C207 5 85 11 7 23C1 24 0 21 3 18Z'/%3E%3Cpath d='M93 24C158 17 241 14 294 17C244 17 159 24 95 26Z' opacity='.45'/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:hero-ink-reveal .7s .35s cubic-bezier(.22,1,.36,1) both;--ink-start:inset(0 0 0 100%)}
+html[dir=ltr] .construction-hero h1 em::after{--ink-start:inset(0 100% 0 0)}
+@keyframes hero-ink-reveal{from{clip-path:var(--ink-start);opacity:0}to{clip-path:inset(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.construction-hero h1 em::after{animation:none}}
+.motion-off .construction-hero h1 em::after{animation:none}
+.construction-hero .hero-service{font-size:16px;line-height:1.8;color:#b9ccbe;max-width:34em;margin:0 0 26px}
+.construction-hero .hero-service strong{display:block;font-size:23px;color:#eef2e3;font-weight:550}
+.construction-hero .hero-service>span{display:block;margin-top:8px}
+.construction-hero .hero-service>span:not(.hero-service-detail){color:#d0dfb9}
+.construction-hero .hero-actions-row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.construction-hero .build-next.button{margin:0;border:0;background:var(--lime);color:#133a31;min-height:54px;padding:14px 22px;font-size:16px;gap:24px;justify-content:space-between}
+.construction-hero .build-next.button span{color:inherit}
+.construction-hero .cinema-discover{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:#dce7cf;border-bottom:1px solid #c3d59c70;font-size:14px}
+.construction-hero :is(a,button):focus-visible{outline-color:var(--lime)}
+.hero-scene{min-width:0;align-self:center;position:relative}
+.construction-hero .build-art{width:100%;margin:0;--scene-bleed:0px}
+.construction-hero .build-art svg{width:100%;height:auto;max-height:calc(100svh - 285px);margin:0;display:block}
+.construction-hero .build-coordinate{display:none}
+.construction-hero .build-annotation{opacity:.7}
+.construction-hero .build-chapters{justify-content:center;gap:10px;margin:0 0 16px}
+.construction-hero .build-chapters button{min-width:104px;font-size:14px;min-height:44px}
+.construction-hero .build-captions{max-width:540px;min-height:104px;margin-inline:auto;text-align:center;display:grid}
+.construction-hero .build-caption{grid-area:1/1}
+.construction-hero .build-caption[hidden]{display:block;visibility:hidden;pointer-events:none}
+.construction-hero .build-caption h3{font-size:20px;margin:0 0 4px}
+.construction-hero .build-caption p{font-size:15px;line-height:1.65;margin:0;color:#becfbd}
+.construction-hero .hero-trust{grid-column:1/-1;position:relative;margin:0 calc(-1 * var(--hero-gutter));padding-inline:var(--hero-gutter);background:#102f28;color:#d9e4d0;border-top:1px solid #809a6a40;border-radius:0}
+.construction-hero .hero-trust .trust-inner{width:100%;min-height:64px;font-size:12px;gap:16px;padding-block:12px}
+.construction-hero .hero-trust .trust-inner i{color:var(--lime)}
+.construction-hero .hero-trust .trust-inner>span{flex:1;min-width:0}
+@media(min-width:1001px) and (max-width:1750px){
+ /* The fixed contact pill occupies the physical left corner. */
+ .construction-hero .hero-trust{padding-left:160px}
+}
+.construction-hero .hero-trust a{color:inherit}
+@media(min-width:1001px){
+ .construction-hero .build-stage,.experience-ready .construction-hero .build-stage{grid-template-rows:minmax(0,1fr) auto;height:calc(100svh - 86px);min-height:0;max-height:none}
+ .construction-hero .build-copy{grid-area:1/1;min-height:0}
+ .construction-hero .hero-scene{grid-area:1/2;display:grid;grid-template-rows:minmax(0,1fr) auto auto;row-gap:8px;height:100%;min-height:0;align-self:stretch}
+ .construction-hero .build-art{min-height:0;height:100%;display:flex;align-items:center}
+ .construction-hero .build-art svg{height:100%;max-height:none;min-height:0;object-fit:contain}
+ .construction-hero .build-chapters{margin:0}
+ .construction-hero .build-captions{min-height:0;padding-bottom:6px}
+ .construction-hero .hero-trust{grid-row:2}
+}
+@media(min-width:1001px) and (min-height:600px){
+ .experience-ready:not(.motion-off) .construction-hero{height:calc(100svh - 86px + var(--hero-scroll-step) + var(--hero-scroll-step) + var(--hero-finish-hold))}
+ .experience-ready:not(.motion-off) .construction-hero .build-stage{position:sticky;top:86px}
+}
+@media(min-width:1001px) and (max-height:760px){
+ .construction-hero .build-stage{column-gap:32px;padding-top:12px;row-gap:8px}
+ .construction-hero .build-copy>.eyebrow{margin-bottom:12px}
+ .construction-hero h1{margin-bottom:16px;line-height:1.06;font-size:clamp(42px,7.4svh,56px)}
+ .construction-hero .hero-service{margin-bottom:16px;font-size:14px}
+ .construction-hero .hero-service strong{font-size:20px}
+ .construction-hero .hero-service-detail{display:none!important}
+ .construction-hero .build-captions{max-width:570px}
+ .construction-hero .build-caption h3{font-size:18px}
+ .construction-hero .build-caption p{font-size:14px}
+ .construction-hero .hero-trust .trust-inner{min-height:56px}
+}
+@media(min-width:1001px) and (max-height:599px){
+ .experience-ready .construction-hero{height:auto}
+ .construction-hero .build-stage,.experience-ready .construction-hero .build-stage{position:relative;top:auto;height:auto;min-height:500px;grid-template-rows:auto auto}
+ .construction-hero .hero-scene{height:390px}
+}
+@media(max-width:1000px){
+ .experience-ready .construction-hero{--hero-gutter:24px;height:auto}
+ .construction-hero .hero-trust{margin-top:22px}
+
+ .experience-ready .construction-hero.build-mobile .build-stage,.construction-hero .build-stage{display:block;position:relative;height:auto;max-height:none;padding:26px var(--hero-gutter) 0;min-height:0;top:auto}
+ .construction-hero .build-copy{max-width:680px;margin:0 auto 14px}
+ .construction-hero h1{font-size:clamp(44px,7vw,66px);margin-bottom:16px}
+ .construction-hero .build-copy>.eyebrow{font-size:12px;margin-bottom:12px}
+ .construction-hero .hero-service{font-size:15px;margin-bottom:18px}
+ .construction-hero .hero-service strong{font-size:20px}
+ .construction-hero .hero-service-detail{display:none!important}
+ .construction-hero .hero-scene:has(.build-art){max-width:680px;margin-inline:auto}
+ .construction-hero .hero-scene:not(:has(.build-art)){display:none}
+ .construction-hero .build-mobile-track{max-width:680px}
+ .construction-hero .build-art svg{height:auto;max-height:380px;aspect-ratio:1200/790}
+ .construction-hero .build-chapters{margin:4px 0 12px;gap:8px}
+ .construction-hero .build-chapters button{min-width:0;font-size:14px;min-height:44px}
+ .construction-hero .build-captions{min-height:0;max-width:580px}
+ .construction-hero .build-caption p{font-size:14px;line-height:1.65}
+ .construction-hero .build-caption h3{font-size:19px}
+ .construction-hero .build-annotation{display:none}
+ .construction-hero .hero-trust .trust-inner{padding-block:20px;font-size:13px}
+}
+@media(max-width:600px){
+ .experience-ready .construction-hero{--hero-gutter:20px}
+ .experience-ready .construction-hero.build-mobile .build-stage{padding:22px var(--hero-gutter) 0}
+ .construction-hero h1{font-size:clamp(42px,11.8vw,58px);letter-spacing:-1.4px}
+ .construction-hero .hero-service strong{font-size:19px}
+ .construction-hero .hero-service>span{font-size:13px;margin-top:4px}
+ .construction-hero .hero-actions-row{gap:5px 16px}
+ .construction-hero .build-next.button{min-height:48px;padding:11px 17px;font-size:15px}
+ .construction-hero .cinema-discover{font-size:13px}
+ .construction-hero .build-art{width:calc(100% + 24px);max-width:none;margin-inline:-12px;margin-block:0}
+ .construction-hero .build-art svg{width:100%;max-height:none}
+ .construction-hero .build-captions{min-height:0}
+}
+html[dir=ltr] .construction-hero h1{font-size:clamp(42px,4.5vw,74px);letter-spacing:-.035em}
+html:is(:lang(th),:lang(hi),:lang(si)) .construction-hero h1{font-size:clamp(34px,3.8vw,60px);line-height:1.45;letter-spacing:0}
+@media(max-width:600px){html[dir=ltr] .construction-hero h1{font-size:38px}html:is(:lang(th),:lang(hi),:lang(si)) .construction-hero h1{font-size:32px}}
+@media(min-width:1001px) and (max-height:760px){
+ html[dir=ltr] .construction-hero h1{font-size:clamp(34px,6.7svh,48px)}
+ html:is(:lang(th),:lang(hi),:lang(si)) .construction-hero h1{font-size:clamp(28px,4.9svh,36px);line-height:1.35}
+}
+/* A vertical timeline on the outer edge: left in RTL, right in LTR. */
+.construction-hero .build-timeline{position:absolute;inset-inline-end:clamp(8px,1.5vw,32px);inset-block-start:46%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;width:44px;margin:0;z-index:4;isolation:isolate}
+.construction-hero .build-timeline .timeline-rail{position:absolute;inset-block:22px;inset-inline-start:21px;width:2px;background:#92ad7b50;z-index:-1;overflow:hidden;border-radius:2px;pointer-events:none}
+.timeline-rail>span{display:block;width:100%;height:100%;background:var(--lime);transform:scaleY(var(--build-progress,0));transform-origin:top;transition:transform .45s ease}
+:root .construction-hero .build-timeline button{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cream);transform:none;overflow:visible;touch-action:manipulation}
+.construction-hero .build-timeline button[aria-selected=true]{background:transparent;border:0;transform:none;color:var(--lime)}
+.timeline-dot{display:block;width:10px;height:10px;border:1.5px solid #93ae81;border-radius:50%;background:#133a31;box-shadow:0 0 0 5px #133a31;transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.build-timeline .is-complete .timeline-dot{background:#8fae68;border-color:#aaca83}
+.build-timeline [aria-selected=true] .timeline-dot{background:var(--lime);border-color:var(--lime);box-shadow:0 0 0 5px #133a31,0 0 0 6px #c3e66a70;transform:scale(1.15)}
+.build-timeline button:hover .timeline-dot{border-color:var(--lime);background:var(--lime)}
+.construction-hero .build-timeline button:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
+.timeline-label{position:absolute;inset-inline-end:calc(100% - 2px);inset-block-start:50%;transform:translateY(-50%);padding:6px 10px;border:1px solid #9eb98160;border-radius:5px;background:#102f28;color:#eef4df;font-size:12px;font-weight:500;line-height:1.4;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
+.build-timeline button:is(:hover,:focus-visible) .timeline-label{opacity:1;visibility:visible;pointer-events:auto}
+.build-timeline.is-tooltip-dismissed .timeline-label{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media(min-width:1001px){
+ .construction-hero .build-stage{padding-inline-end:max(76px,var(--hero-gutter))}
+ .construction-hero .hero-scene{position:static;grid-template-rows:minmax(0,1fr) auto}
+ .construction-hero .hero-trust{margin-inline-end:calc(-1 * max(76px,var(--hero-gutter)));padding-inline-end:max(76px,var(--hero-gutter))}
+}
+@media(min-width:1001px) and (max-width:1750px){.construction-hero .hero-trust{padding-left:160px}}
+@media(max-width:1000px){
+ .construction-hero .build-mobile-frame,.construction-hero .hero-scene:has(.build-art){display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:2px;row-gap:14px}
+ .construction-hero .build-art{grid-area:1/1;width:100%;max-width:none;margin:0}
+ :root .construction-hero .build-timeline{position:relative;grid-area:1/2;inset:auto;transform:none;align-self:center;gap:0;width:44px;margin:0}
+ .construction-hero .build-timeline .timeline-rail{width:1px;inset-inline-start:21.5px}
+ .construction-hero .timeline-dot{width:7px;height:7px;border-width:1px;box-shadow:0 0 0 3px #133a31}
+ .construction-hero .build-timeline [aria-selected=true] .timeline-dot{box-shadow:0 0 0 3px #133a31,0 0 0 4px #c3e66a70;transform:scale(1.1)}
+ .construction-hero .timeline-label{padding:4px 7px;font-size:11px}
+ .construction-hero .build-captions{grid-area:2/1/3/3}
+ .construction-hero .build-timeline button[aria-selected=true] .timeline-label{opacity:1;visibility:visible}
+}
+@media(max-width:600px){
+ /* Use the illustration's spare edge space while keeping roads and the crane
+    inside the screen. Captions retain the main text gutter. */
+ .construction-hero .build-mobile-frame,.construction-hero .hero-scene:has(.build-art){width:calc(100% + 24px);margin-inline:-12px}
+ .construction-hero .build-art svg{width:calc(100% + 12px);max-width:none;margin-inline:-6px}
+ .construction-hero .build-captions{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.timeline-rail>span,.timeline-dot,.timeline-label{transition:none}}
+.motion-off :is(.timeline-rail>span,.timeline-dot,.timeline-label){transition:none}

@@ -337,20 +337,20 @@ body.footer-in-view .floating-contact{visibility:hidden;pointer-events:none}
  .mobile-contact .mobile-call{flex:0 0 48px;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;background:var(--cream);color:var(--ink);border:1px solid var(--ui-border);border-radius:12px}
  .mobile-contact .mobile-call svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .mobile-whatsapp-slot{flex:0 0 48px;width:48px;height:48px;pointer-events:none}
- .floating-contact{left:16px;bottom:max(10px,env(safe-area-inset-bottom));width:48px;height:48px;min-width:48px;min-height:48px;padding:0;background:var(--cream);color:var(--ink);border:1px solid var(--ui-border);border-radius:var(--contact-float-radius,24px);transform:translateY(var(--contact-float-offset,-224px));box-shadow:0 4px 16px #153e3424;transition:box-shadow .35s ease,opacity .18s ease}
+ .floating-contact{left:16px;bottom:max(10px,env(safe-area-inset-bottom));width:48px;height:48px;min-width:48px;min-height:48px;padding:0;background:var(--cream);color:var(--ink);border:1px solid var(--ui-border);border-radius:var(--contact-float-radius,24px);transform:translateY(var(--contact-float-offset,-16px));box-shadow:0 4px 16px #153e3424;transition:box-shadow .35s ease,opacity .18s ease}
  .floating-contact .whatsapp-icon{color:var(--ink)}
- .floating-contact:hover{background:var(--cream);transform:translateY(var(--contact-float-offset,-224px))}
+ .floating-contact:hover{background:var(--cream);transform:translateY(var(--contact-float-offset,-16px))}
  .floating-contact:hover svg{transform:none}
  body:has(.mobile-contact.visible) .floating-contact{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;box-shadow:none}
  body:is(.contact-in-view,.footer-in-view,.editing-form) .floating-contact{opacity:0;visibility:hidden;pointer-events:none;transition:none}
  html[dir=ltr] .mobile-contact a:first-child{direction:ltr}
  .motion-off .mobile-contact,.motion-off .mobile-contact::before,.motion-off .mobile-contact>a,.motion-off .floating-contact{transition:none}
- .motion-off .floating-contact{transform:translateY(var(--contact-start-offset,0px))}
+ .motion-off .floating-contact{transform:none}
  .motion-off body:has(.mobile-contact.visible) .floating-contact{transform:none}
 }
 @media(max-width:600px) and (prefers-reduced-motion:reduce){
  .mobile-contact,.mobile-contact::before,.mobile-contact>a,.floating-contact{transition:none!important}
- .floating-contact{transform:translateY(var(--contact-start-offset,0px))}
+ .floating-contact{transform:none}
  body:has(.mobile-contact.visible) .floating-contact{transform:none}
 }
 
