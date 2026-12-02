@@ -130,6 +130,31 @@ document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListene
 // Closing and backdrop hit-testing are shared with all dialogs in app.js.
 const mobileBar=document.querySelector('.mobile-contact');
 const floatingContact=document.querySelector('.floating-contact');
+const heroTrust=document.querySelector('.hero-trust');
+function alignDesktopContact(){
+ if(window.innerWidth<=1000){floatingContact.style.removeProperty('--desktop-contact-bottom');return;}
+ if(!heroTrust)return;
+ const bar=heroTrust.getBoundingClientRect(),button=floatingContact.getBoundingClientRect();
+ if(!bar.height||!button.height)return;
+ // In the opening viewport the button straddles the actual top border. Later
+ // scroll positions retain the same baseline instead of chasing the Hero away.
+ const opening=window.scrollY<=1&&bar.top>=0&&bar.top<=window.innerHeight;
+ const bottom=(opening?window.innerHeight-bar.top:bar.height)-button.height/2;
+ floatingContact.style.setProperty('--desktop-contact-bottom',`${Math.max(12,bottom)}px`);
+}
+let contactAlignmentFrame=0;
+function scheduleContactAlignment(){
+ if(!contactAlignmentFrame)contactAlignmentFrame=requestAnimationFrame(()=>{contactAlignmentFrame=0;alignDesktopContact();});
+}
+if(typeof ResizeObserver!=='undefined'&&heroTrust){
+ const observer=new ResizeObserver(scheduleContactAlignment);
+ observer.observe(heroTrust);observer.observe(floatingContact);
+}
+window.addEventListener('resize',scheduleContactAlignment,{passive:true});
+window.addEventListener('load',scheduleContactAlignment,{once:true});
+document.addEventListener('site-language-change',scheduleContactAlignment);
+document.fonts?.ready.then(scheduleContactAlignment);
+alignDesktopContact();
 let contactVisible=false,footerVisible=false,contactPositionFrame=0;
 // Start near the bottom safe area, independent of hero height, language and
 // browser toolbars. The same control settles just 16px into the bottom tray.

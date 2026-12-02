@@ -73,12 +73,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog{overscroll-behavior:contain}
 /* A quiet outline breathes independently of the button and its mobile dock. */
-.floating-contact::after{content:'';position:absolute;inset:-3px;border:1px solid #a7c768;border-radius:inherit;pointer-events:none;opacity:.25;animation:contact-outline-breathe 5.8s ease-in-out 1.2s infinite}
-@keyframes contact-outline-breathe{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.6;transform:scale(1.025)}}
-@media(min-width:1001px){.floating-contact{left:32px;bottom:32px}}
+.floating-contact::after{content:'';position:absolute;inset:-3px;border:2px solid #b4d77c;border-radius:inherit;pointer-events:none;box-shadow:0 0 10px #b4d77c28;opacity:.3;animation:contact-outline-breathe 4.6s ease-in-out .3s infinite}
+@keyframes contact-outline-breathe{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.9;transform:scale(1.055)}}
+@media(min-width:1001px){.floating-contact{left:32px;bottom:var(--desktop-contact-bottom,39px)}}
 @media(max-width:600px){
  .floating-contact::after{inset:-2px}
- body:has(.mobile-contact.visible) .floating-contact::after{animation:none;transform:none;opacity:.2}
+ body:has(.mobile-contact.visible) .floating-contact::after{animation:none;transform:none;opacity:.2;box-shadow:none;border-width:1px}
 }
 .floating-contact:is(:hover,:focus-visible)::after{animation-play-state:paused}
 .floating-contact:focus-visible::after{opacity:0}
