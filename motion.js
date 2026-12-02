@@ -19,19 +19,7 @@
   const stories = [...document.querySelectorAll('.build-caption')];
   const line = document.querySelector('.reading-progress');
   const ribbon = document.querySelector('.kinetic-track');
-  let ribbonTravel=140;
-  function layoutRibbon(){
-    const items=[...ribbon.children],compact=innerWidth<=600;
-    const home=items.indexOf(ribbon.querySelector('[data-ribbon-home]'));
-    // Anchor the middle repetition, leaving continuous words on both sides.
-    // Center a complete pair on phones, and three words on wider screens.
-    // Localized word widths are measured after fonts/language changes, not guessed.
-    const first=items[home+(compact?0:2)],last=items[home+(compact?2:6)];
-    const center=(first.offsetLeft+last.offsetLeft+last.offsetWidth)/2;
-    const width=ribbon.parentElement.clientWidth;
-    ribbon.style.marginLeft=`${width/2-center}px`;
-    ribbonTravel=compact?Math.min(176,width*.44):Math.min(240,width*.16);
-  }
+  function layoutRibbon(){ window.YanaiRibbon?.layout(); }
   const intents = {
     foundation: { text:'נברר אילו עבודות מתוכננות, מה היקף כוח האדם ומתי נדרשת תחילת העבודה.', label:'ממשיכים עם הבחירה לטופס', href:'#contact', tab:0, trades:[['טפסנים',0],['ברזלנים',1]] },
     structure: { text:'בשלב השלד? בחרו את המקצוע שתרצו להכיר, ונראה מה אפשר לבנות יחד.', label:'ממשיכים עם הבחירה לטופס', href:'#contact', tab:0, trades:[['טפסנים',0],['ברזלנים',1]] },
@@ -183,7 +171,7 @@
       // The complete word group sits on the reading line at the viewport center.
       // Travel is bounded across entry/exit, with native scroll controlling direction.
       const progress=clamp((viewport-ribbonBounds.top)/(viewport+ribbonBounds.height));
-      ribbon.style.transform=`translate3d(${((.5-progress)*ribbonTravel).toFixed(2)}px,0,0)`;
+      window.YanaiRibbon?.scroll(progress);
     }
   }
   function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
@@ -195,7 +183,7 @@
     toggle.querySelector('span').textContent = preference.matches ? 'התנועה מופחתת לפי הגדרות המכשיר' : paused ? 'הפעלת תנועה' : 'הפחתת תנועה';
     toggle.title=toggle.querySelector('span').textContent;
     document.dispatchEvent(new CustomEvent('site-motion-change', {detail:{paused}}));
-    if (paused) { document.getAnimations().forEach(animation => animation.cancel()); if(!manual)paintBuilding(1); ribbon.style.transform = ''; }
+    if (paused) { document.getAnimations().forEach(animation => animation.cancel()); if(!manual)paintBuilding(1); window.YanaiRibbon?.scroll(.5); }
     schedule();
   }
   toggle.addEventListener('click', () => { paused = !paused;savedMotion=paused?'reduced':'full';try{sessionStorage.setItem('yanai-motion',savedMotion);}catch{} updateMotion(); });

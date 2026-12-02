@@ -60,3 +60,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  :root .header .brand strong{white-space:normal;line-height:1.35}
 }
 @media(max-width:360px){:root .header .brand small{display:none}}
+/* The profession choice leads directly into the project-stage choice. */
+:root .expertise.section{padding-bottom:0}
+:root .expertise + .project-welcome.wrap{margin-block-start:32px}
+:root .project-welcome .welcome-answer{min-height:0}
+.kinetic-ribbon{touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.kinetic-ribbon.is-dragging{cursor:grabbing}
+.kinetic-ribbon:focus-visible{outline:2px solid var(--ink);outline-offset:-5px}
+.kinetic-ribbon .kinetic-track{transition:none}
+@media(max-width:600px){:root .expertise + .project-welcome.wrap{margin-block-start:24px}}
