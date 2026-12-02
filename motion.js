@@ -182,11 +182,17 @@
     toggle.disabled=preference.matches;
     toggle.querySelector('span').textContent = preference.matches ? 'התנועה מופחתת לפי הגדרות המכשיר' : paused ? 'הפעלת תנועה' : 'הפחתת תנועה';
     toggle.title=toggle.querySelector('span').textContent;
-    document.dispatchEvent(new CustomEvent('site-motion-change', {detail:{paused}}));
+    document.dispatchEvent(new CustomEvent('site-motion-change', {detail:{paused,userReduced:savedMotion==='reduced'}}));
     if (paused) { document.getAnimations().forEach(animation => animation.cancel()); if(!manual)paintBuilding(1); window.YanaiRibbon?.scroll(.5); }
     schedule();
   }
-  toggle.addEventListener('click', () => { paused = !paused;savedMotion=paused?'reduced':'full';try{sessionStorage.setItem('yanai-motion',savedMotion);}catch{} updateMotion(); });
+  function setReduced(reduced){
+    savedMotion=reduced?'reduced':'full';paused=preference.matches||reduced;
+    try{sessionStorage.setItem('yanai-motion',savedMotion);}catch{}
+    updateMotion();
+  }
+  window.YanaiMotion={setReduced,get userReduced(){return savedMotion==='reduced';}};
+  toggle.addEventListener('click', () => setReduced(!paused));
   preference.addEventListener('change', () => { paused = preference.matches||savedMotion==='reduced'; updateMotion(); });
   chapters.forEach((button, i) => {
     function select() { manual = true; manualScrollOrigin = scrollY; chapterBar.classList.remove('is-tooltip-dismissed'); paintBuilding([.1,.5,1][i]); }
