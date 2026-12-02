@@ -72,15 +72,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Keep the reading position stable behind every modal, including the gallery. */
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 dialog{overscroll-behavior:contain}
-/* A quiet outline breathes independently of the button and its mobile dock. */
-.floating-contact::after{content:'';position:absolute;inset:-3px;border:2px solid #b4d77c;border-radius:inherit;pointer-events:none;box-shadow:0 0 10px #b4d77c28;opacity:.3;animation:contact-outline-breathe 4.6s ease-in-out .3s infinite}
-@keyframes contact-outline-breathe{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.9;transform:scale(1.055)}}
+/* Two soft layers inhale, release and rest; the label and hit area stay still. */
+.floating-contact::before,.floating-contact::after{content:'';position:absolute;border-radius:inherit;pointer-events:none}
+.floating-contact::before{inset:-6px;border:1px solid #c3e66a66;box-shadow:0 0 16px 4px #c3e66a24;opacity:0;animation:contact-halo-breathe 6.4s ease-in-out .4s infinite}
+.floating-contact::after{inset:-3px;border:2px solid #b4d77c;box-shadow:0 0 10px #b4d77c28;opacity:.3;animation:contact-outline-breathe 6.4s ease-in-out .4s infinite}
+@keyframes contact-outline-breathe{0%,14%,100%{opacity:.3;transform:scale(1)}43%{opacity:.85;transform:scale(1.04)}72%{opacity:.3;transform:scale(1)}}
+@keyframes contact-halo-breathe{0%,18%,100%{opacity:0;transform:scale(.99)}48%{opacity:.55;transform:scale(1.035)}78%{opacity:0;transform:scale(1.075)}}
 @media(min-width:1001px){.floating-contact{left:32px;bottom:var(--desktop-contact-bottom,39px)}}
 @media(max-width:600px){
  .floating-contact::after{inset:-2px}
+ .floating-contact::before{inset:-4px}
+ body:has(.mobile-contact.visible) .floating-contact::before{display:none;animation:none}
  body:has(.mobile-contact.visible) .floating-contact::after{animation:none;transform:none;opacity:.2;box-shadow:none;border-width:1px}
 }
-.floating-contact:is(:hover,:focus-visible)::after{animation-play-state:paused}
-.floating-contact:focus-visible::after{opacity:0}
+.floating-contact:is(:hover,:focus-visible)::before,.floating-contact:is(:hover,:focus-visible)::after{animation-play-state:paused}
+.floating-contact:focus-visible::before,.floating-contact:focus-visible::after{display:none}
+.motion-off .floating-contact::before{display:none;animation:none}
 .motion-off .floating-contact::after{animation:none;opacity:.25;transform:none}
-@media(prefers-reduced-motion:reduce){.floating-contact::after{animation:none;opacity:.25;transform:none}}
+@media(prefers-reduced-motion:reduce){.floating-contact::before{display:none;animation:none}.floating-contact::after{animation:none;opacity:.25;transform:none}}
