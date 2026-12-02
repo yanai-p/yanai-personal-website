@@ -127,8 +127,7 @@ document.addEventListener('site-motion-change',event=>{siteMotionPaused=event.de
 motionPreference.addEventListener('change',()=>{if(motionPreference.matches)finishTradeTransition();});
 const viewer=document.querySelector('#photo-viewer');
 document.querySelectorAll('[data-photo]').forEach(button=>button.addEventListener('click',()=>{viewer.querySelector('img').src=button.dataset.photo;viewer.querySelector('img').alt=button.querySelector('img').alt;viewer.showModal();}));
-viewer.querySelector('button').addEventListener('click',()=>viewer.close());
-viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close();});
+// Closing and backdrop hit-testing are shared with all dialogs in app.js.
 const mobileBar=document.querySelector('.mobile-contact');
 const floatingContact=document.querySelector('.floating-contact');
 let contactVisible=false,footerVisible=false,contactPositionFrame=0;

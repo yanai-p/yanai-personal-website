@@ -29,6 +29,9 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!event.target.closest('.header')) closeMenu();
 });
+document.addEventListener('focusin',event=>{
+  if(navigation.classList.contains('open')&&!navigation.contains(event.target)&&!menuButton.contains(event.target))closeMenu();
+});
 // Section entrances are coordinated by polish.js to avoid competing observers.
 const header = document.querySelector('.header');
 const headerSurface=header.querySelector('.header-surface');
@@ -182,11 +185,11 @@ document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  const hash=link.getAttribute('href');
- if(hash==='#contact'){event.preventDefault();history.pushState(null,'',hash);goToContact();return;}
+ if(hash==='#contact'){event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);goToContact();return;}
  const sections={'#expertise':'.section-heading','#about':'.about-copy','#process':'.section-heading','#faq':'.faq-intro'};
  if(!sections[hash])return;
  const section=document.querySelector(hash),target=section.querySelector(sections[hash])||section;
- event.preventDefault();closeMenu();beginAnchorScroll();revealHeader();history.pushState(null,'',hash);
+ event.preventDefault();closeMenu();beginAnchorScroll();revealHeader();if(location.hash!==hash)history.pushState(null,'',hash);
  section.querySelectorAll('.soft-pending').forEach(el=>{el.classList.remove('soft-pending');el.classList.add('soft-arrived');});
  let top=0;for(let node=target;node;node=node.offsetParent)top+=node.offsetTop;
  section.tabIndex=-1;section.focus({preventScroll:true});
@@ -194,7 +197,12 @@ document.addEventListener('click',event=>{
 });
 window.addEventListener('load',()=>{if(location.hash==='#contact')goToContact();},{once:true});
 document.querySelectorAll('[data-trade]').forEach(link => {
-  link.addEventListener('click', () => { document.querySelector('#trade').value = link.dataset.trade; });
+  link.addEventListener('click', event => {
+    if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const trade=document.querySelector('#trade');
+    trade.value=link.dataset.trade;
+    trade.dispatchEvent(new Event('change',{bubbles:true}));
+  });
 });
 document.querySelectorAll('[data-dialog]').forEach(button => {
   button.addEventListener('click', () => document.getElementById(button.dataset.dialog).showModal());
