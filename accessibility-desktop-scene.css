@@ -1,139 +1,65 @@
-/* Desktop: one clear push, one small hop home, one quiet finish. */
+/* Desktop footer: one foreman's greeting inside the existing, fixed-size control.
+   The mobile rig and its independent runway are not used here. */
+.a11y-greeting-brim { opacity:0; }
+/* Keep scroll-following coordinates separate from the transform keyframes.
+   A fixed origin means docking does not have to update layout offsets. */
+@supports (translate:0 0) {
+  .accessibility-launch {
+    left:0;
+    bottom:0;
+    translate:var(--a11y-left) calc(-1 * var(--a11y-bottom));
+  }
+  body:has(.is-mobile-scene)::after {
+    left:0;
+    bottom:0;
+    translate:calc(var(--a11y-left) + 15px) calc(-4px - var(--a11y-bottom));
+  }
+}
 @media (min-width:601px) and (prefers-reduced-motion:no-preference) {
+  .accessibility-launch:is(.is-desktop-scene,.is-scene-settled) > .a11y-figure { display:none; }
+  .accessibility-launch:is(.is-desktop-scene,.is-scene-settled) > .a11y-rest-icon { display:block; }
   .accessibility-launch.is-desktop-scene {
-    --desk-time:2.95s;
-    --desk-travel:min(72px,var(--a11y-roam,0px));
-    --desk-rise:min(12px,var(--a11y-hop,0px),var(--a11y-scene-room,0px));
-    transform-origin:50% 100%;
-    overflow:clip;
-    animation:a11y-desktop-box var(--desk-time) ease-in-out both;
+    --greeting-beat:1.55s;
+    animation:a11y-desktop-greeting var(--greeting-beat) both;
   }
-
-  /* Keep the actual button at 44px. The person uses nearly all of it. */
-  .accessibility-launch.is-desktop-scene .a11y-figure {
-    overflow:visible;
-    pointer-events:none;
-    animation:a11y-desk-figure var(--desk-time) ease-out both;
+  .is-desktop-scene .a11y-greeting-head {
+    transform-box:view-box;
+    transform-origin:16px 11px;
+    animation:a11y-greeting-nod var(--greeting-beat) both;
   }
-  .accessibility-launch.is-scene-settled .a11y-figure {
-    transform:scale(1.28);
-    stroke-width:1.8;
+  .is-desktop-scene .a11y-greeting-brim {
+    fill:#e5af54;
+    stroke:currentColor;
+    stroke-width:1.15;
+    animation:a11y-greeting-hat var(--greeting-beat) both;
   }
-  .accessibility-launch.is-desktop-scene [data-figure-part] {
-    animation:a11y-desk-joint var(--desk-time) ease-in-out both;
+  .a11y-contrast .a11y-greeting-brim { fill:#fff; }
+  @supports (d:path("M0 0L1 1")) {
+    .is-desktop-scene .a11y-greeting-arm { animation:a11y-greeting-salute var(--greeting-beat) both; }
   }
-  .accessibility-launch.is-desktop-scene [data-figure-part="body"] { animation-name:a11y-desk-body; }
-  .accessibility-launch.is-desktop-scene [data-figure-part="head"] { animation-name:a11y-desk-head; }
-
-  /* Just one construction detail, inside the silhouette. */
-  .accessibility-launch.is-desktop-scene .a11y-desk-hardhat {
-    display:inline;
-    animation:a11y-desk-helmet var(--desk-time) linear both;
+  /* A short vertical arrival only when there is already room. The control
+     never slides sideways, changes shape or leaves its dock to perform. */
+  @keyframes a11y-desktop-greeting {
+    0% { transform:translateY(max(-8px,var(--a11y-drop-from,0px))); animation-timing-function:cubic-bezier(.16,1,.3,1); }
+    20%,100% { transform:none; }
   }
-  .a11y-desk-hardhat path:first-child { fill:#eab555; stroke:#2a4239; stroke-width:.7; }
-  .a11y-desk-hardhat path:last-child { stroke:#2a4239; stroke-width:.7; }
-  .a11y-contrast .a11y-desk-hardhat path:first-child { fill:#fff; stroke:currentColor; }
-  .a11y-contrast .a11y-desk-hardhat path:last-child { stroke:currentColor; }
-
-  /* Each joint has a distinct reach, drive and landing pose. The two
-     hands touch the same wall at different heights instead of merging. */
-  .is-desktop-scene [data-figure-part="arm-l"] {
-    --prepare:-38deg; --reach:-170deg; --drive:-175deg;
-    --release:-29deg; --tuck:-47deg; --jump:39deg; --land:-30deg; --fold:-65deg;
+  @keyframes a11y-greeting-nod {
+    0%,28%,78%,100% { transform:none; }
+    43%,51% { transform:translateY(.75px) rotate(-9deg); }
   }
-  .is-desktop-scene [data-figure-part="arm-r"] {
-    --prepare:36deg; --reach:7deg; --drive:12deg;
-    --release:23deg; --tuck:47deg; --jump:-42deg; --land:31deg; --fold:57deg;
+  @keyframes a11y-greeting-hat {
+    0%,12%,86%,100% { opacity:0; }
+    26%,68% { opacity:1; }
   }
-  .is-desktop-scene [data-figure-part="hand-l"] {
-    --prepare:-28deg; --reach:-22deg; --drive:-10deg;
-    --release:-21deg; --tuck:-33deg; --jump:-14deg; --land:-24deg; --fold:-139deg;
+  @keyframes a11y-greeting-salute {
+    0%,12%,82%,100% { d:path("M16 13.1 C17.6 13.1 19.34 12.91 21.11 12.46 C22.87 12 24.7 11.28 26.45 10.2"); }
+    37%,52% { d:path("M16 13.1 C18.1 13.1 20.98 12.87 22.14 11.5 C22.87 10.62 21.78 7.03 20.29 5.74"); }
+    63% { d:path("M16 13.1 C18.1 13.1 20.83 13.09 22.44 12.14 C23.09 11.55 23.29 8.95 23.09 8.21"); }
   }
-  .is-desktop-scene [data-figure-part="hand-r"] {
-    --prepare:25deg; --reach:-18deg; --drive:-10deg;
-    --release:12deg; --tuck:31deg; --jump:13deg; --land:22deg; --fold:154deg;
-  }
-  .is-desktop-scene [data-figure-part="leg-l"] {
-    --prepare:9deg; --reach:15deg; --drive:24deg;
-    --release:10deg; --tuck:19deg; --jump:15deg; --land:16deg; --fold:1deg;
-  }
-  .is-desktop-scene [data-figure-part="leg-r"] {
-    --prepare:-7deg; --reach:10deg; --drive:15deg;
-    --release:-6deg; --tuck:-20deg; --jump:-19deg; --land:-15deg; --fold:-1deg;
-  }
-  .is-desktop-scene [data-figure-part="knee-l"] {
-    --prepare:-15deg; --reach:-8deg; --drive:-6deg;
-    --release:-15deg; --tuck:-46deg; --jump:-57deg; --land:-37deg; --fold:0deg;
-  }
-  .is-desktop-scene [data-figure-part="knee-r"] {
-    --prepare:13deg; --reach:24deg; --drive:26deg;
-    --release:15deg; --tuck:46deg; --jump:51deg; --land:37deg; --fold:0deg;
-  }
-
-  /* Cross into the purpose-drawn resting silhouette without a second gesture. */
-  .is-desktop-scene:has(.a11y-folded-arms) :is([data-figure-part="arm-l"],[data-figure-part="arm-r"]) {
-    animation-name:a11y-desk-joint,a11y-desk-open-arms;
-    animation-duration:var(--desk-time),var(--desk-time);
-  }
-  .is-desktop-scene .a11y-folded-arms { animation:a11y-desk-folded-arms var(--desk-time) linear both; }
-  .accessibility-launch.is-scene-settled :is([data-figure-part="arm-l"],[data-figure-part="arm-r"]) { opacity:0; }
-  .accessibility-launch.is-scene-settled .a11y-folded-arms { opacity:1; }
-
-  @keyframes a11y-desktop-box {
-    0% {
-      transform:translate(0,clamp(calc(var(--desk-rise)*-1),var(--a11y-drop-from,0px),0px));
-      background-color:#faf9f3; border-radius:14px; border-color:#a5b994;
-    }
-    10%,31% { transform:translate(0,0); }
-    16%,80% { background-color:#fffdf6; border-radius:8px; border-color:#2d473d; }
-    33% { transform:translate(0,0); animation-timing-function:cubic-bezier(.65,0,.27,1); }
-    54%,59% { transform:translate(var(--desk-travel),0); }
-    63% { transform:translate(var(--desk-travel),0) scaleY(.94); animation-timing-function:cubic-bezier(.20,.72,.32,1); }
-    71% { transform:translate(calc(var(--desk-travel)*.56),calc(var(--desk-rise)*-1)); animation-timing-function:cubic-bezier(.65,0,.82,.65); }
-    81% { transform:translate(0,0) scaleY(.95); }
-    86%,100% { transform:translate(0,0); background-color:#faf9f3; border-radius:14px; border-color:#a5b994; }
-  }
-  @keyframes a11y-desk-figure {
-    0% { transform:scale(1); stroke-width:1.65; }
-    15%,82% { transform:scale(1.39); stroke-width:1.86; }
-    93%,100% { transform:scale(1.28); stroke-width:1.8; }
-  }
-  @keyframes a11y-desk-body {
-    0%,9%,92%,100% { transform:none; }
-    17% { transform:translate(-.75px,.8px) rotate(-7deg); }
-    27%,32% { transform:translate(4.7px,.6px) rotate(8deg); }
-    39%,51% { transform:translate(4.95px,.45px) rotate(12deg); }
-    57% { transform:translate(1px,.2px) rotate(3deg); }
-    63% { transform:translate(0,1.45px) scaleY(.89); }
-    70% { transform:translate(0,-2.15px); }
-    80% { transform:translate(0,1.45px) scaleY(.87); }
-  }
-  @keyframes a11y-desk-head {
-    0%,9%,88%,100% { transform:none; }
-    17% { transform:translate(.7px,0) rotate(9deg); }
-    27%,52% { transform:translate(.15px,0) rotate(5deg); }
-    62% { transform:translate(0,.48px); }
-    70% { transform:translate(0,-.2px); }
-    80% { transform:translate(0,.55px); }
-  }
-  @keyframes a11y-desk-joint {
-    0%,9% { transform:rotate(0); }
-    17% { transform:rotate(var(--prepare)); }
-    27%,33% { transform:rotate(var(--reach)); }
-    39%,51% { transform:rotate(var(--drive)); }
-    58% { transform:rotate(var(--release)); }
-    63% { transform:rotate(var(--tuck)); }
-    70% { transform:rotate(var(--jump)); }
-    80% { transform:rotate(var(--land)); }
-    89%,100% { transform:rotate(var(--fold)); }
-  }
-  @keyframes a11y-desk-helmet { 0%,8%,91%,100% { opacity:0; } 15%,81% { opacity:1; } }
-  @keyframes a11y-desk-open-arms { 0%,86% { opacity:1; } 91%,100% { opacity:0; } }
-  @keyframes a11y-desk-folded-arms { 0%,86% { opacity:0; } 91%,100% { opacity:1; } }
-
-  /* JS keeps the actual button under the pointer on interruption. */
-  .is-desktop-scene:is(:hover,:focus,[aria-expanded=true]),
-  .is-desktop-scene:is(:hover,:focus,[aria-expanded=true]) :is(.a11y-figure,[data-figure-part],.a11y-folded-arms,.a11y-desk-hardhat) {
+  .is-desktop-scene:is(:hover,:focus,[aria-expanded=true]) :is(.a11y-greeting-head,.a11y-greeting-brim,.a11y-greeting-arm) {
     animation-play-state:paused;
+  }
+  .motion-off .is-desktop-scene :is(.a11y-greeting-head,.a11y-greeting-brim,.a11y-greeting-arm) {
+    animation:none;
   }
 }

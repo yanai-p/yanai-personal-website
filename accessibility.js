@@ -22,6 +22,10 @@
  let frame=0, textFrame=0, footerDocked=false, previousBottom=null, mobileLayout=null;
  const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
  const sceneRunning=()=>sceneClasses.some(name=>launch.classList.contains(name));
+ function setGeometry(element,name,value){
+  // Keep scroll-frame writes out of the style pipeline when geometry hasn't moved.
+  if(element.style.getPropertyValue(name)!==value)element.style.setProperty(name,value);
+ }
  function stopFooterScene(holdPosition=false){
   // Keep a moving hit target under the pointer, including on the first tap.
   if(holdPosition&&footerDocked){
@@ -69,19 +73,19 @@
   const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top+inset)):restBottom;
   const roomAbove=Math.max(0,innerHeight-bottom-58);
   const sceneRoom=Math.max(0,Math.min(roomAbove,greenGap-inset-(mobile?54:49)));
-  launch.style.setProperty('--a11y-scene-room',`${sceneRoom}px`);
-  root.style.setProperty('--a11y-left',`${left}px`);
-  root.style.setProperty('--a11y-bottom',`${bottom}px`);
-  launch.style.setProperty('--a11y-roam',`${Math.max(0,Math.min(72,innerWidth-left-60))}px`);
-  launch.style.setProperty('--a11y-left-room',`${Math.max(0,Math.min(24,left-16))}px`);
-  launch.style.setProperty('--a11y-hop',`${Math.min(mobile?35:60,sceneRoom)}px`);
+  // Read the outgoing pose before writes to avoid forcing a synchronous restyle.
+  const pose=!atFooter&&footerDocked&&!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open
+   ?getComputedStyle(launch).transform:null;
+  setGeometry(launch,'--a11y-scene-room',`${sceneRoom}px`);
+  setGeometry(root,'--a11y-left',`${left}px`);
+  setGeometry(root,'--a11y-bottom',`${bottom}px`);
+  setGeometry(launch,'--a11y-hop',`${Math.min(mobile?35:60,sceneRoom)}px`);
   if(atFooter!==footerDocked){
    const from=previousBottom===null?0:bottom-previousBottom;
-   const pose=getComputedStyle(launch).transform;
    stopFooterScene();footerDocked=atFooter;
    launch.classList.toggle('is-footer-docked',atFooter);
    if(atFooter)animateFooterArrival(from,mobile,sceneRoom);
-   else if(!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open){
+   else if(pose!==null){
     launch.style.setProperty('--a11y-return-transform',`translateY(${from}px) ${pose&&pose!=='none'?pose:''}`.trim());
     launch.classList.add('is-footer-returning');
    }
@@ -130,7 +134,7 @@
  launch.hidden=false;
  launch.addEventListener('animationend',event=>{
   if(event.target!==launch)return;
-  const scene=event.animationName==='a11y-desktop-box'?'is-desktop-scene':event.animationName==='a11y-mobile-green'?'is-mobile-scene':null;
+  const scene=event.animationName==='a11y-desktop-greeting'?'is-desktop-scene':event.animationName==='a11y-mobile-green'?'is-mobile-scene':null;
   if(scene&&launch.classList.contains(scene)){
    launch.classList.remove(scene);
    if(footerDocked&&!reducedMotion()&&!document.hidden&&!panel.open)launch.classList.add('is-scene-settled');
