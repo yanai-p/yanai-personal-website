@@ -68,6 +68,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .kinetic-ribbon.is-dragging{cursor:grabbing}
 .kinetic-ribbon:focus-visible{outline:2px solid var(--ink);outline-offset:-5px}
 .kinetic-ribbon .kinetic-track{transition:none}
+.kinetic-ribbon .kinetic-track,.kinetic-ribbon .kinetic-track *{pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(max-width:600px){:root .expertise + .project-welcome.wrap{margin-block-start:24px}}
 /* Keep the reading position stable behind every modal, including the gallery. */
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}

@@ -55,8 +55,9 @@
     if(!event.isPrimary||event.button!==0)return;
     velocity=0;offset=shownOffset;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,time:event.timeStamp,speed:0,active:false};
-    // Capture the mouse immediately; touch keeps native vertical scrolling.
-    if(event.pointerType==='mouse')ribbon.setPointerCapture(event.pointerId);
+    // Own the gesture from its start, including touches over a word. Native
+    // vertical pan and pinch zoom still belong to the browser via touch-action.
+    ribbon.setPointerCapture(event.pointerId);
   });
   ribbon.addEventListener('pointermove',event=>{
     if(!drag||drag.id!==event.pointerId)return;
@@ -76,6 +77,9 @@
     schedule();
   });
   function finish(event){
+    // Touch browsers implicitly capture the original child. Transferring that
+    // capture to the ribbon emits a bubbling loss on the child, not a release.
+    if(event?.type==='lostpointercapture'&&event.target!==ribbon)return;
     if(event?.pointerId!==undefined&&drag&&event.pointerId!==drag.id)return;
     if(event?.type==='lostpointercapture'&&!drag)return;
     const released=event?.type==='pointerup';
