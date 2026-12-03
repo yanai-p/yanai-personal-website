@@ -95,3 +95,187 @@
 .a11y-contrast :focus-visible{outline:3px solid #b35b00!important;outline-offset:3px}
 .a11y-contrast #accessibility-tools .a11y-heading{background:#fff;color:#102f28}
 @media(forced-colors:active){.accessibility-launch,.a11y-options button,.a11y-size-controls button{border:1px solid ButtonText}.a11y-options button[aria-pressed=true]{outline:2px solid Highlight}.a11y-options button::after{forced-color-adjust:none}}
+
+/* Articulated figure: the joints share the button's exact landing and hop beats. */
+.accessibility-launch .a11y-figure{pointer-events:none}
+.a11y-figure [data-figure-part]{transform-box:view-box}
+.accessibility-launch.is-footer-landing [data-figure-part]{animation:figure-touchdown .68s both}
+.accessibility-launch.is-footer-dancing [data-figure-part]{animation-duration:var(--a11y-dance-duration,3.8s);animation-timing-function:ease-in-out;animation-fill-mode:both}
+.a11y-figure [data-figure-part="body"]{transform-origin:12px 16px;--figure-crouch:translateY(1px) scaleY(.94);--figure-rebound:translateY(-.5px) scaleY(1.02)}
+.accessibility-launch.is-footer-dancing [data-figure-part="body"]{animation-name:figure-body-dance}
+@keyframes figure-body-dance{
+ 0%,100%{transform:none}
+ 8%{transform:translateY(-.6px) rotate(calc(var(--figure-head-1) * -.2))}
+ 16%{transform:translateY(1px) scaleY(.94)}
+ 24%{transform:translateY(-.6px) rotate(calc(var(--figure-head-2) * -.2))}
+ 32%{transform:translateY(1px) scaleY(.94)}
+ 40%{transform:translateY(-.6px) rotate(calc(var(--figure-head-3) * -.2))}
+ 48%{transform:translateY(1px) scaleY(.94)}
+ 56%{transform:translateY(-.6px) rotate(calc(var(--figure-head-4) * -.2))}
+ 64%{transform:translateY(1px) scaleY(.94)}
+ 72%{transform:translateY(-.6px) rotate(calc(var(--figure-head-5) * -.2))}
+ 80%{transform:translateY(1px) scaleY(.94)}
+ 88%{transform:translateY(-.6px) rotate(calc(var(--figure-head-6) * -.2))}
+ 95%{transform:translateY(1px) scaleY(.94)}
+}
+.a11y-figure [data-figure-part="head"]{transform-origin:12px 7px;--figure-crouch:rotate(-7deg);--figure-rebound:rotate(6deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="head"]{animation-name:figure-head-dance}
+@keyframes figure-head-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-head-1))}
+ 16%{transform:rotate(-7deg)}
+ 24%{transform:rotate(var(--figure-head-2))}
+ 32%{transform:rotate(-7deg)}
+ 40%{transform:rotate(var(--figure-head-3))}
+ 48%{transform:rotate(-7deg)}
+ 56%{transform:rotate(var(--figure-head-4))}
+ 64%{transform:rotate(-7deg)}
+ 72%{transform:rotate(var(--figure-head-5))}
+ 80%{transform:rotate(-7deg)}
+ 88%{transform:rotate(var(--figure-head-6))}
+ 95%{transform:rotate(-7deg)}
+}
+.a11y-figure [data-figure-part="arm-l"]{transform-origin:12px 11px;--figure-crouch:rotate(-12deg);--figure-rebound:rotate(34deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="arm-l"]{animation-name:figure-arm-l-dance}
+@keyframes figure-arm-l-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-arm-l-1))}
+ 16%{transform:rotate(-12deg)}
+ 24%{transform:rotate(var(--figure-arm-l-2))}
+ 32%{transform:rotate(-12deg)}
+ 40%{transform:rotate(var(--figure-arm-l-3))}
+ 48%{transform:rotate(-12deg)}
+ 56%{transform:rotate(var(--figure-arm-l-4))}
+ 64%{transform:rotate(-12deg)}
+ 72%{transform:rotate(var(--figure-arm-l-5))}
+ 80%{transform:rotate(-12deg)}
+ 88%{transform:rotate(var(--figure-arm-l-6))}
+ 95%{transform:rotate(-12deg)}
+}
+.a11y-figure [data-figure-part="arm-r"]{transform-origin:12px 11px;--figure-crouch:rotate(12deg);--figure-rebound:rotate(-34deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="arm-r"]{animation-name:figure-arm-r-dance}
+@keyframes figure-arm-r-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-arm-r-1))}
+ 16%{transform:rotate(12deg)}
+ 24%{transform:rotate(var(--figure-arm-r-2))}
+ 32%{transform:rotate(12deg)}
+ 40%{transform:rotate(var(--figure-arm-r-3))}
+ 48%{transform:rotate(12deg)}
+ 56%{transform:rotate(var(--figure-arm-r-4))}
+ 64%{transform:rotate(12deg)}
+ 72%{transform:rotate(var(--figure-arm-r-5))}
+ 80%{transform:rotate(12deg)}
+ 88%{transform:rotate(var(--figure-arm-r-6))}
+ 95%{transform:rotate(12deg)}
+}
+.a11y-figure [data-figure-part="hand-l"]{transform-origin:8px 10px;--figure-crouch:rotate(20deg);--figure-rebound:rotate(-16deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="hand-l"]{animation-name:figure-hand-l-dance}
+@keyframes figure-hand-l-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-hand-l-1))}
+ 16%{transform:rotate(20deg)}
+ 24%{transform:rotate(var(--figure-hand-l-2))}
+ 32%{transform:rotate(20deg)}
+ 40%{transform:rotate(var(--figure-hand-l-3))}
+ 48%{transform:rotate(20deg)}
+ 56%{transform:rotate(var(--figure-hand-l-4))}
+ 64%{transform:rotate(20deg)}
+ 72%{transform:rotate(var(--figure-hand-l-5))}
+ 80%{transform:rotate(20deg)}
+ 88%{transform:rotate(var(--figure-hand-l-6))}
+ 95%{transform:rotate(20deg)}
+}
+.a11y-figure [data-figure-part="hand-r"]{transform-origin:16px 10px;--figure-crouch:rotate(-20deg);--figure-rebound:rotate(16deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="hand-r"]{animation-name:figure-hand-r-dance}
+@keyframes figure-hand-r-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-hand-r-1))}
+ 16%{transform:rotate(-20deg)}
+ 24%{transform:rotate(var(--figure-hand-r-2))}
+ 32%{transform:rotate(-20deg)}
+ 40%{transform:rotate(var(--figure-hand-r-3))}
+ 48%{transform:rotate(-20deg)}
+ 56%{transform:rotate(var(--figure-hand-r-4))}
+ 64%{transform:rotate(-20deg)}
+ 72%{transform:rotate(var(--figure-hand-r-5))}
+ 80%{transform:rotate(-20deg)}
+ 88%{transform:rotate(var(--figure-hand-r-6))}
+ 95%{transform:rotate(-20deg)}
+}
+.a11y-figure [data-figure-part="leg-l"]{transform-origin:12px 16px;--figure-crouch:rotate(30deg);--figure-rebound:rotate(12deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="leg-l"]{animation-name:figure-leg-l-dance}
+@keyframes figure-leg-l-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-leg-l-1))}
+ 16%{transform:rotate(30deg)}
+ 24%{transform:rotate(var(--figure-leg-l-2))}
+ 32%{transform:rotate(30deg)}
+ 40%{transform:rotate(var(--figure-leg-l-3))}
+ 48%{transform:rotate(30deg)}
+ 56%{transform:rotate(var(--figure-leg-l-4))}
+ 64%{transform:rotate(30deg)}
+ 72%{transform:rotate(var(--figure-leg-l-5))}
+ 80%{transform:rotate(30deg)}
+ 88%{transform:rotate(var(--figure-leg-l-6))}
+ 95%{transform:rotate(30deg)}
+}
+.a11y-figure [data-figure-part="leg-r"]{transform-origin:12px 16px;--figure-crouch:rotate(-30deg);--figure-rebound:rotate(-12deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="leg-r"]{animation-name:figure-leg-r-dance}
+@keyframes figure-leg-r-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-leg-r-1))}
+ 16%{transform:rotate(-30deg)}
+ 24%{transform:rotate(var(--figure-leg-r-2))}
+ 32%{transform:rotate(-30deg)}
+ 40%{transform:rotate(var(--figure-leg-r-3))}
+ 48%{transform:rotate(-30deg)}
+ 56%{transform:rotate(var(--figure-leg-r-4))}
+ 64%{transform:rotate(-30deg)}
+ 72%{transform:rotate(var(--figure-leg-r-5))}
+ 80%{transform:rotate(-30deg)}
+ 88%{transform:rotate(var(--figure-leg-r-6))}
+ 95%{transform:rotate(-30deg)}
+}
+.a11y-figure [data-figure-part="knee-l"]{transform-origin:10px 18.5px;--figure-crouch:rotate(-58deg);--figure-rebound:rotate(-10deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="knee-l"]{animation-name:figure-knee-l-dance}
+@keyframes figure-knee-l-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-knee-l-1))}
+ 16%{transform:rotate(-58deg)}
+ 24%{transform:rotate(var(--figure-knee-l-2))}
+ 32%{transform:rotate(-58deg)}
+ 40%{transform:rotate(var(--figure-knee-l-3))}
+ 48%{transform:rotate(-58deg)}
+ 56%{transform:rotate(var(--figure-knee-l-4))}
+ 64%{transform:rotate(-58deg)}
+ 72%{transform:rotate(var(--figure-knee-l-5))}
+ 80%{transform:rotate(-58deg)}
+ 88%{transform:rotate(var(--figure-knee-l-6))}
+ 95%{transform:rotate(-58deg)}
+}
+.a11y-figure [data-figure-part="knee-r"]{transform-origin:14px 18.5px;--figure-crouch:rotate(58deg);--figure-rebound:rotate(10deg)}
+.accessibility-launch.is-footer-dancing [data-figure-part="knee-r"]{animation-name:figure-knee-r-dance}
+@keyframes figure-knee-r-dance{
+ 0%,100%{transform:none}
+ 8%{transform:rotate(var(--figure-knee-r-1))}
+ 16%{transform:rotate(58deg)}
+ 24%{transform:rotate(var(--figure-knee-r-2))}
+ 32%{transform:rotate(58deg)}
+ 40%{transform:rotate(var(--figure-knee-r-3))}
+ 48%{transform:rotate(58deg)}
+ 56%{transform:rotate(var(--figure-knee-r-4))}
+ 64%{transform:rotate(58deg)}
+ 72%{transform:rotate(var(--figure-knee-r-5))}
+ 80%{transform:rotate(58deg)}
+ 88%{transform:rotate(var(--figure-knee-r-6))}
+ 95%{transform:rotate(58deg)}
+}
+@keyframes figure-touchdown{
+ 0%,100%{transform:none}
+ 58%{transform:var(--figure-crouch);animation-timing-function:ease-out}
+ 78%{transform:var(--figure-rebound);animation-timing-function:ease-in}
+}
+.accessibility-launch:is(:hover,:focus,[aria-expanded=true]) [data-figure-part]{animation-play-state:paused}
+.motion-off .a11y-figure [data-figure-part]{animation:none!important}
+@media(prefers-reduced-motion:reduce){.a11y-figure [data-figure-part]{animation:none!important}}

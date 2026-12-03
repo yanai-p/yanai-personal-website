@@ -16,6 +16,7 @@
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
  const footer=document.querySelector('footer');
+ const figureParts=[...launch.querySelectorAll('[data-figure-part]')];
  let frame=0, textFrame=0, footerDocked=false, previousBottom=null, footerDanceInterrupted=false;
  const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
  function stopFooterDance(holdPosition=false){
@@ -24,7 +25,14 @@
   if(holdPosition&&footerDocked){
    const pose=getComputedStyle(launch).transform;
    if(pose&&pose!=='none')launch.style.transform=pose;
-  }else launch.style.removeProperty('transform');
+   for(const part of figureParts){
+    const pose=getComputedStyle(part).transform;
+    if(pose&&pose!=='none')part.style.transform=pose;
+   }
+  }else{
+   launch.style.removeProperty('transform');
+   figureParts.forEach(part=>part.style.removeProperty('transform'));
+  }
   launch.classList.remove('is-footer-landing','is-footer-dancing','is-footer-returning');
  }
  function animateFooterArrival(from){
@@ -39,6 +47,19 @@
    launch.style.setProperty(`--a11y-apex-${hop}`,`calc((${previous} + ${next}) / 2)`);
    launch.style.setProperty(`--a11y-height-${hop}`,`calc(var(--a11y-hop)*-${(.7+Math.random()*.3).toFixed(3)})`);
    launch.style.setProperty(`--a11y-tilt-${hop}`,`${(Math.random()*28-14).toFixed(1)}deg`);
+   // Articulate the small figure on the very same six beats as the button.
+   // A two-arm cheer, a one-arm wave, or alternating little kicks.
+   const gesture=Math.floor(Math.random()*3),leftLeads=Math.random()<.5;
+   const lift=42+Math.random()*14;
+   launch.style.setProperty(`--figure-arm-l-${hop}`,`${(gesture===1&&!leftLeads?12:lift).toFixed(1)}deg`);
+   launch.style.setProperty(`--figure-arm-r-${hop}`,`${-(gesture===1&&leftLeads?12:lift).toFixed(1)}deg`);
+   launch.style.setProperty(`--figure-hand-l-${hop}`,`${gesture===1&&leftLeads?-32:-18}deg`);
+   launch.style.setProperty(`--figure-hand-r-${hop}`,`${gesture===1&&!leftLeads?32:18}deg`);
+   launch.style.setProperty(`--figure-leg-l-${hop}`,`${gesture===2&&leftLeads?28:12}deg`);
+   launch.style.setProperty(`--figure-leg-r-${hop}`,`${gesture===2&&!leftLeads?-28:-12}deg`);
+   launch.style.setProperty(`--figure-knee-l-${hop}`,`${gesture===2&&leftLeads?-58:-10}deg`);
+   launch.style.setProperty(`--figure-knee-r-${hop}`,`${gesture===2&&!leftLeads?58:10}deg`);
+   launch.style.setProperty(`--figure-head-${hop}`,`${leftLeads?-9:9}deg`);
    previous=next;
   }
   launch.style.setProperty('--a11y-drop-from',`${from}px`);

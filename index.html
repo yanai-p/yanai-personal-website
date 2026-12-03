@@ -64,7 +64,7 @@
 <link rel="stylesheet" href="interface.css?v=20261201-mobile-dock"><script src="interface.js?v=20261117-final-audit" defer></script>
 <link rel="stylesheet" href="construction-hero.css?v=20261202-mobile-ink">
 <link rel="stylesheet" href="readability.css?v=20261203-ribbon-touch">
-<link rel="stylesheet" href="accessibility.css?v=20261203-random-hops"><script src="accessibility.js?v=20261203-random-hops" defer></script>
+<link rel="stylesheet" href="accessibility.css?v=20261203-dancing-figure"><script src="accessibility.js?v=20261203-dancing-figure" defer></script>
 </head>
 <body>
 <div class="reading-progress" aria-hidden="true"></div>
@@ -157,7 +157,16 @@
 
 <footer><div class="wrap footer-top"><a class="brand" href="#"><img src="assets/brand-symbol.png" alt="" width="54" height="54"><span><strong>ינאי פרסונל</strong><small>האנשים שבונים אתכם.</small></span></a><p>כוח אדם מקצועי לענף הבנייה.<br>קשר אנושי. עבודה מקצועית.</p><a class="back-top" href="#">בחזרה למעלה <span aria-hidden="true">↑</span></a></div><div class="wrap footer-bottom"><span>© <span id="year">2026</span> ינאי פרסונל. כל הזכויות שמורות.</span><div><button data-dialog="privacy">פרטיות</button><button data-dialog="accessibility">נגישות</button><button class="motion-settings" id="motion-toggle" title="הפחתה או הפעלה של אנימציות באתר" type="button" aria-pressed="false"><i aria-hidden="true">◌</i><span>הפחתת תנועה</span></button></div><span class="footer-tag">ינאי פרסונל בע״מ · ח״פ <bdi>516906864</bdi></span></div></footer>
 
-<button id="accessibility-launch" class="accessibility-launch" type="button" aria-label="אפשרויות נגישות" title="אפשרויות נגישות" aria-haspopup="dialog" aria-controls="accessibility-tools" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 9l8 2 8-2M12 11v5m0 0-4 5m4-5 4 5"/></svg></button>
+<button id="accessibility-launch" class="accessibility-launch" type="button" aria-label="אפשרויות נגישות" title="אפשרויות נגישות" aria-haspopup="dialog" aria-controls="accessibility-tools" aria-expanded="false" hidden><svg class="a11y-figure" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <g data-figure-part="body">
+  <g data-figure-part="head"><circle cx="12" cy="4.5" r="2"/></g>
+  <path d="M12 8.5V16"/>
+  <g data-figure-part="arm-l"><path d="M12 11 8 10"/><g data-figure-part="hand-l"><path d="M8 10 4 9"/></g></g>
+  <g data-figure-part="arm-r"><path d="M12 11 16 10"/><g data-figure-part="hand-r"><path d="M16 10 20 9"/></g></g>
+  <g data-figure-part="leg-l"><path d="M12 16 10 18.5"/><g data-figure-part="knee-l"><path d="M10 18.5 8 21"/></g></g>
+  <g data-figure-part="leg-r"><path d="M12 16 14 18.5"/><g data-figure-part="knee-r"><path d="M14 18.5 16 21"/></g></g>
+ </g>
+</svg></button>
 <dialog id="accessibility-tools" aria-labelledby="accessibility-tools-title">
  <div class="a11y-heading"><h2 id="accessibility-tools-title">נוח לכם, בדרך שלכם.</h2><button class="dialog-close" type="button" aria-label="סגירה">×</button></div>
  <div class="a11y-body"><p class="a11y-intro">התאימו את התצוגה. ההעדפות נשמרות במכשיר הזה.</p>
