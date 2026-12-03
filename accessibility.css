@@ -3,17 +3,8 @@
 .accessibility-launch{position:fixed;left:var(--a11y-left);bottom:var(--a11y-bottom);z-index:21;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #a5b994;border-radius:14px;background:#faf9f3;color:#153e34;box-shadow:0 3px 14px #082b2320;cursor:pointer;transition:background .18s,box-shadow .18s}
 .accessibility-launch[hidden]{display:none}
 .accessibility-launch svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-/* Static, welcoming silhouette at rest. Keep a held scene on-screen while
-   the pointer or keyboard opens the real button. The rig is never focusable. */
 .accessibility-launch .a11y-rest-icon{width:32px;height:32px;pointer-events:none;stroke-width:2.55}
 .accessibility-launch .a11y-rest-icon circle{fill:currentColor;stroke:none}
-.accessibility-launch > .a11y-figure{display:none}
-.accessibility-launch:is(.is-desktop-scene,.is-mobile-scene,.is-scene-settled) > .a11y-figure,
-.accessibility-launch:has(> .a11y-figure [data-figure-part][style*="transform:"]) > .a11y-figure,
-.accessibility-launch:has(> .a11y-figure[style*="transform:"]) > .a11y-figure{display:block}
-.accessibility-launch:is(.is-desktop-scene,.is-mobile-scene,.is-scene-settled) > .a11y-rest-icon,
-.accessibility-launch:has(> .a11y-figure [data-figure-part][style*="transform:"]) > .a11y-rest-icon,
-.accessibility-launch:has(> .a11y-figure[style*="transform:"]) > .a11y-rest-icon{display:none}
 .accessibility-launch:hover,.accessibility-launch[aria-expanded=true]{background:#eaf2d8;box-shadow:0 4px 18px #082b2330}
 .accessibility-launch.has-preferences::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;width:5px;height:5px;border-radius:50%;background:#426c2a}
 /* Both scenes share this anchor and the same return and control behavior. */
@@ -84,18 +75,20 @@
 .a11y-contrast #accessibility-tools .a11y-heading{background:#fff;color:#102f28}
 @media(forced-colors:active){.accessibility-launch,.a11y-options button,.a11y-size-controls button{border:1px solid ButtonText}.a11y-options button[aria-pressed=true]{outline:2px solid Highlight}.a11y-options button::after{forced-color-adjust:none}}
 
-/* Articulated figure: both scenes use the same ten pivots. */
-.accessibility-launch .a11y-figure{pointer-events:none}
-.a11y-figure [data-figure-part]{transform-box:view-box}
-.a11y-figure [data-figure-part="body"]{transform-origin:12px 16px}
-.a11y-figure [data-figure-part="head"]{transform-origin:12px 7px}
-.a11y-figure [data-figure-part="arm-l"]{transform-origin:12px 11px}
-.a11y-figure [data-figure-part="arm-r"]{transform-origin:12px 11px}
-.a11y-figure [data-figure-part="hand-l"]{transform-origin:8px 10px}
-.a11y-figure [data-figure-part="hand-r"]{transform-origin:16px 10px}
-.a11y-figure [data-figure-part="leg-l"]{transform-origin:12px 16px}
-.a11y-figure [data-figure-part="leg-r"]{transform-origin:12px 16px}
-.a11y-figure [data-figure-part="knee-l"]{transform-origin:10px 18.5px}
-.a11y-figure [data-figure-part="knee-r"]{transform-origin:14px 18.5px}
-.motion-off .accessibility-launch :is(.a11y-figure,[data-figure-part],.a11y-folded-arms),.motion-off .accessibility-launch::before,.motion-off .accessibility-launch::after{animation:none!important}
-@media(prefers-reduced-motion:reduce){.accessibility-launch :is(.a11y-figure,[data-figure-part],.a11y-folded-arms),.accessibility-launch::before,.accessibility-launch::after{animation:none!important}}
+/* The button and the miniature scene are two independent surfaces. */
+@supports (translate:0 0){
+ .accessibility-launch{left:0;bottom:0;translate:var(--a11y-left) calc(-1 * var(--a11y-bottom))}
+}
+.a11y-story{display:none;position:absolute;pointer-events:none;visibility:hidden;overflow:hidden;contain:layout paint}
+.a11y-story>svg{display:block;width:100%;height:100%}
+.a11y-story.is-playing{visibility:visible}
+.motion-off .a11y-story,.a11y-contrast .a11y-story{visibility:hidden}
+@media (prefers-reduced-motion:no-preference) and (min-height:330px){
+ .a11y-story-ready #contact.contact.section{position:relative;padding-block-end:239px}
+ .a11y-story-ready .a11y-story-desktop{display:block;left:max(25px,calc((100% - 1240px)/2));bottom:57px;width:min(416px,calc(100% - 50px));height:172px}
+ @media(max-width:600px){
+  .a11y-story-ready #contact.contact.section{padding-block-end:clamp(227px,calc(50vw + 67px),248px)}
+  .a11y-story-ready .a11y-story-desktop{display:none}
+  .a11y-story-ready .a11y-story-mobile{display:block;left:50%;bottom:67px;translate:-50% 0;width:min(334px,calc(100% - 32px));height:auto;aspect-ratio:324/160}
+ }
+}

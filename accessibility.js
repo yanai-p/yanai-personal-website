@@ -15,44 +15,16 @@
  }catch{}
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
- const footer=document.querySelector('footer'), apron=document.querySelector('#contact .contact-grid');
- const figure=launch.querySelector('.a11y-figure');
- const animatedParts=[figure,...launch.querySelectorAll('[data-figure-part]')].filter(Boolean);
- const sceneClasses=['is-desktop-scene','is-mobile-scene'];
- let frame=0, textFrame=0, footerDocked=false, previousBottom=null, mobileLayout=null;
+ const footer=document.querySelector('footer');
+ const storyStages={desktop:document.querySelector('[data-a11y-story="desktop"]'),mobile:document.querySelector('[data-a11y-story="mobile"]')};
+ if(storyStages.desktop||storyStages.mobile)root.classList.add('a11y-story-ready');
+ let frame=0, textFrame=0, footerDocked=false, previousBottom=null, activeStory=null, mobileLayout=null, played=false;
  const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
- const sceneRunning=()=>sceneClasses.some(name=>launch.classList.contains(name));
  function setGeometry(element,name,value){
-  // Keep scroll-frame writes out of the style pipeline when geometry hasn't moved.
   if(element.style.getPropertyValue(name)!==value)element.style.setProperty(name,value);
  }
- function stopFooterScene(holdPosition=false){
-  // Keep a moving hit target under the pointer, including on the first tap.
-  if(holdPosition&&footerDocked){
-   if(sceneRunning()){
-    for(const el of [launch,...animatedParts]){
-     const {transform,transformOrigin}=getComputedStyle(el);
-     if(transform&&transform!=='none'){
-      el.style.transform=transform;
-      if(transformOrigin)el.style.transformOrigin=transformOrigin;
-     }
-    }
-   }
-  }else{
-   for(const el of [launch,...animatedParts]){
-    el.style.removeProperty('transform');
-    el.style.removeProperty('transform-origin');
-   }
-  }
-  launch.classList.remove(...sceneClasses,'is-scene-settled','is-footer-returning');
- }
- function animateFooterArrival(from,mobile,sceneRoom){
-  if(reducedMotion()||document.hidden||launch.matches(':hover')||document.activeElement===launch||document.querySelector('dialog[open]')||document.body.classList.contains('editing-form'))return;
-  // On fast scroll or End, the viewport may jump past the starting point.
-  // Mobile still falls downward, with its start kept inside the viewport.
-  const travel=mobile?-Math.min(sceneRoom,Math.max(44,-from)):Math.max(-sceneRoom,Math.min(0,from));
-  launch.style.setProperty('--a11y-drop-from',`${travel}px`);
-  launch.classList.add(mobile?'is-mobile-scene':'is-desktop-scene');
+ function stopFooterScene(){
+  activeStory?.classList.remove('is-playing');activeStory=null;
  }
  function position(){
   frame=0;
@@ -62,34 +34,38 @@
   const left=Math.max(12,Math.min(innerWidth-56,box.left+(box.width-44)/2));
   const restBottom=Math.max(16,Math.min(innerHeight-60,innerHeight-box.top+12));
   const edge=footer?.getBoundingClientRect();
-  // Rearm while a thin strip of footer is still visible. Separate entry
-  // and exit thresholds keep small scroll reversals from restarting it.
+  // A separate exit threshold keeps tiny scroll reversals from replaying.
   const approachDepth=footerDocked?16:Math.min(64,Math.max(36,innerHeight*.09));
   const atFooter=!!edge&&edge.height>0&&document.body.classList.contains('footer-in-view')&&edge.bottom>0&&innerHeight-edge.top>=approachDepth;
-  // The phone scene lands in the existing empty green space above the
-  // footer. Measure the padding, not a viewport-size guess or a spacer.
-  const greenGap=atFooter&&apron?edge.top-apron.getBoundingClientRect().bottom:0;
-  const inset=atFooter&&mobile?Math.max(0,Math.min(12,greenGap-51)):0;
-  const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top+inset)):restBottom;
-  const roomAbove=Math.max(0,innerHeight-bottom-58);
-  const sceneRoom=Math.max(0,Math.min(roomAbove,greenGap-inset-(mobile?54:49)));
-  // Read the outgoing pose before writes to avoid forcing a synchronous restyle.
-  const pose=!atFooter&&footerDocked&&!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open
-   ?getComputedStyle(launch).transform:null;
-  setGeometry(launch,'--a11y-scene-room',`${sceneRoom}px`);
+  const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top+(mobile?10:0))):restBottom;
+  const canAnimate=!reducedMotion()&&!document.hidden&&!root.classList.contains('a11y-contrast');
+  const blocked=!canAnimate||panel.open||document.body.classList.contains('editing-form')||!!document.querySelector('dialog[open]');
+  const stage=storyStages[mobile?'mobile':'desktop'];
+  const layoutChanged=mobileLayout!==null&&mobile!==mobileLayout;
+  // The art sits in a fixed strip in the document, never on top of a control.
+  // Check the bounds before writing the new launcher position.
+  let stageVisible=false;
+  if(atFooter&&!blocked&&!layoutChanged&&stage&&(!played||activeStory)){
+   const r=stage.getBoundingClientRect(), visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
+   stageVisible=r.height>0&&visible>=r.height*(activeStory?0.32:0.9);
+  }
   setGeometry(root,'--a11y-left',`${left}px`);
   setGeometry(root,'--a11y-bottom',`${bottom}px`);
-  setGeometry(launch,'--a11y-hop',`${Math.min(mobile?35:60,sceneRoom)}px`);
   if(atFooter!==footerDocked){
    const from=previousBottom===null?0:bottom-previousBottom;
-   stopFooterScene();footerDocked=atFooter;
+   stopFooterScene();footerDocked=atFooter;played=false;
    launch.classList.toggle('is-footer-docked',atFooter);
-   if(atFooter)animateFooterArrival(from,mobile,sceneRoom);
-   else if(pose!==null){
-    launch.style.setProperty('--a11y-return-transform',`translateY(${from}px) ${pose&&pose!=='none'?pose:''}`.trim());
+   launch.classList.remove('is-footer-returning');
+   if(!atFooter&&canAnimate&&document.activeElement!==launch&&!panel.open){
+    setGeometry(launch,'--a11y-return-transform',`translateY(${from}px)`);
     launch.classList.add('is-footer-returning');
    }
-  }else if(mobileLayout!==null&&mobile!==mobileLayout)stopFooterScene();
+  }
+  if(layoutChanged){stopFooterScene();played=atFooter;}
+  if(activeStory&&(!stageVisible||blocked))stopFooterScene();
+  if(atFooter&&!played&&stageVisible&&!layoutChanged){
+   activeStory=stage;stage.classList.add('is-playing');played=true;
+  }
   mobileLayout=mobile;
   previousBottom=bottom;
  }
@@ -133,17 +109,10 @@
  function apply(){sync();resizeText();persist();window.dispatchEvent(new Event('resize'));}
  launch.hidden=false;
  launch.addEventListener('animationend',event=>{
-  if(event.target!==launch)return;
-  const scene=event.animationName==='a11y-desktop-greeting'?'is-desktop-scene':event.animationName==='a11y-mobile-green'?'is-mobile-scene':null;
-  if(scene&&launch.classList.contains(scene)){
-   launch.classList.remove(scene);
-   if(footerDocked&&!reducedMotion()&&!document.hidden&&!panel.open)launch.classList.add('is-scene-settled');
-  }else if(event.animationName==='a11y-footer-return')launch.classList.remove('is-footer-returning');
+  if(event.target===launch&&event.animationName==='a11y-footer-return')launch.classList.remove('is-footer-returning');
  });
- // Stop before the user aims or taps: this must remain a dependable control.
- for(const event of ['pointerenter','pointerdown','focus'])launch.addEventListener(event,()=>stopFooterScene(true));
  launch.addEventListener('click',()=>{
-  stopFooterScene(true);
+  stopFooterScene();
   panel.showModal();launch.setAttribute('aria-expanded','true');
   panel.querySelector('.dialog-close').focus({preventScroll:true});
  });
