@@ -42,11 +42,11 @@
   }
   launch.classList.remove(...sceneClasses,'is-scene-settled','is-footer-returning');
  }
- function animateFooterArrival(from,mobile,roomAbove){
+ function animateFooterArrival(from,mobile,sceneRoom){
   if(reducedMotion()||document.hidden||launch.matches(':hover')||document.activeElement===launch||document.querySelector('dialog[open]')||document.body.classList.contains('editing-form'))return;
   // On fast scroll or End, the viewport may jump past the starting point.
   // Mobile still falls downward, with its start kept inside the viewport.
-  const travel=mobile?-Math.max(0,Math.min(roomAbove,Math.max(56,-from))):from;
+  const travel=mobile?-Math.min(sceneRoom,Math.max(44,-from)):Math.max(-sceneRoom,Math.min(0,from));
   launch.style.setProperty('--a11y-drop-from',`${travel}px`);
   launch.classList.add(mobile?'is-mobile-scene':'is-desktop-scene');
  }
@@ -58,24 +58,29 @@
   const left=Math.max(12,Math.min(innerWidth-56,box.left+(box.width-44)/2));
   const restBottom=Math.max(16,Math.min(innerHeight-60,innerHeight-box.top+12));
   const edge=footer?.getBoundingClientRect();
-  const atFooter=!!edge&&edge.height>0&&document.body.classList.contains('footer-in-view')&&edge.top<innerHeight&&edge.bottom>0;
+  // Rearm while a thin strip of footer is still visible. Separate entry
+  // and exit thresholds keep small scroll reversals from restarting it.
+  const approachDepth=footerDocked?16:Math.min(64,Math.max(36,innerHeight*.09));
+  const atFooter=!!edge&&edge.height>0&&document.body.classList.contains('footer-in-view')&&edge.bottom>0&&innerHeight-edge.top>=approachDepth;
   // The phone scene lands in the existing empty green space above the
   // footer. Measure the padding, not a viewport-size guess or a spacer.
-  const greenGap=atFooter&&mobile&&apron?edge.top-apron.getBoundingClientRect().bottom:0;
+  const greenGap=atFooter&&apron?edge.top-apron.getBoundingClientRect().bottom:0;
   const inset=atFooter&&mobile?Math.max(0,Math.min(12,greenGap-51)):0;
   const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top+inset)):restBottom;
   const roomAbove=Math.max(0,innerHeight-bottom-58);
+  const sceneRoom=Math.max(0,Math.min(roomAbove,greenGap-inset-(mobile?54:49)));
+  launch.style.setProperty('--a11y-scene-room',`${sceneRoom}px`);
   root.style.setProperty('--a11y-left',`${left}px`);
   root.style.setProperty('--a11y-bottom',`${bottom}px`);
   launch.style.setProperty('--a11y-roam',`${Math.max(0,Math.min(72,innerWidth-left-60))}px`);
   launch.style.setProperty('--a11y-left-room',`${Math.max(0,Math.min(24,left-16))}px`);
-  launch.style.setProperty('--a11y-hop',`${Math.min(mobile?46:60,roomAbove)}px`);
+  launch.style.setProperty('--a11y-hop',`${Math.min(mobile?35:60,sceneRoom)}px`);
   if(atFooter!==footerDocked){
    const from=previousBottom===null?0:bottom-previousBottom;
    const pose=getComputedStyle(launch).transform;
    stopFooterScene();footerDocked=atFooter;
    launch.classList.toggle('is-footer-docked',atFooter);
-   if(atFooter)animateFooterArrival(from,mobile,roomAbove);
+   if(atFooter)animateFooterArrival(from,mobile,sceneRoom);
    else if(!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open){
     launch.style.setProperty('--a11y-return-transform',`translateY(${from}px) ${pose&&pose!=='none'?pose:''}`.trim());
     launch.classList.add('is-footer-returning');
