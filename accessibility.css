@@ -5,6 +5,31 @@
 .accessibility-launch svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .accessibility-launch:hover,.accessibility-launch[aria-expanded=true]{background:#eaf2d8;box-shadow:0 4px 18px #082b2330}
 .accessibility-launch.has-preferences::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;width:5px;height:5px;border-radius:50%;background:#426c2a}
+/* One little greeting per footer visit: land, dance, then stay still. */
+.accessibility-launch.is-footer-docked{transform-origin:50% 100%}
+.accessibility-launch.is-footer-landing{animation:a11y-footer-land .68s both}
+.accessibility-launch.is-footer-dancing{animation:a11y-footer-dance 3.6s ease-in-out both}
+.accessibility-launch.is-footer-returning{animation:a11y-footer-return .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes a11y-footer-land{
+ 0%{transform:translateY(var(--a11y-drop-from,0px));animation-timing-function:cubic-bezier(.55,.05,.85,.55)}
+ 58%{transform:translateY(0) scale(1.08,.92);animation-timing-function:ease-out}
+ 78%{transform:translateY(-7px) scale(.98,1.02);animation-timing-function:ease-in}
+ 100%{transform:translateY(0) scale(1)}
+}
+@keyframes a11y-footer-dance{
+ 0%,100%{transform:translate(0,0) rotate(0)}
+ 12%{transform:translate(-7px,-2px) rotate(-8deg)}
+ 25%{transform:translate(8px,-6px) rotate(9deg)}
+ 38%{transform:translate(-5px,-9px) rotate(-6deg)}
+ 50%{transform:translate(0,0) rotate(0)}
+ 63%{transform:translate(8px,-3px) rotate(8deg)}
+ 76%{transform:translate(-7px,-7px) rotate(-9deg)}
+ 89%{transform:translate(4px,-4px) rotate(5deg)}
+}
+@keyframes a11y-footer-return{from{transform:translateY(var(--a11y-return-from,0px))}to{transform:translateY(0)}}
+.accessibility-launch:is(:hover,:focus,[aria-expanded=true]){animation:none}
+.motion-off .accessibility-launch{animation:none!important}
+@media(prefers-reduced-motion:reduce){.accessibility-launch{animation:none!important}}
 #accessibility-tools{position:fixed;inset:auto auto 20px 20px;margin:0;width:min(370px,calc(100vw - 40px));max-height:calc(100dvh - 40px);padding:0;border:1px solid #c5d2b8;border-radius:22px;background:#faf9f3;color:#153e34;box-shadow:0 18px 70px #082b2340;overflow:auto;overscroll-behavior:contain;text-align:start}
 #accessibility-tools::backdrop{background:#092c2540;backdrop-filter:blur(2px)}
 .a11y-heading{position:relative;background:#153e34;color:#faf9f3;padding:24px 22px 20px;padding-inline-end:66px}

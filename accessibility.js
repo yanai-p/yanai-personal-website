@@ -15,15 +15,42 @@
  }catch{}
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
- let frame=0, textFrame=0;
+ const footer=document.querySelector('footer');
+ let frame=0, textFrame=0, footerDocked=false, previousBottom=null, footerDanceInterrupted=false;
+ const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
+ function stopFooterDance(){
+  footerDanceInterrupted=true;
+  launch.classList.remove('is-footer-landing','is-footer-dancing','is-footer-returning');
+ }
+ function animateFooterArrival(from){
+  if(reducedMotion()||document.hidden||launch.matches(':hover')||document.activeElement===launch||panel.open)return;
+  launch.style.setProperty('--a11y-drop-from',`${from}px`);
+  launch.classList.add('is-footer-landing');
+ }
  function position(){
   frame=0;
   const box=contact.getBoundingClientRect();
   if(!box.width||!box.height)return;
   const left=Math.max(12,Math.min(innerWidth-56,box.left+(box.width-44)/2));
-  const bottom=Math.max(16,Math.min(innerHeight-60,innerHeight-box.top+12));
+  const restBottom=Math.max(16,Math.min(innerHeight-60,innerHeight-box.top+12));
+  const edge=footer?.getBoundingClientRect();
+  const atFooter=!!edge&&edge.height>0&&document.body.classList.contains('footer-in-view')&&edge.top<innerHeight&&edge.bottom>0;
+  // The button's bottom edge lands on the footer border, above its content.
+  // Clamp at the viewport edges so the accessibility control is always reachable.
+  const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top)):restBottom;
   root.style.setProperty('--a11y-left',`${left}px`);
   root.style.setProperty('--a11y-bottom',`${bottom}px`);
+  if(atFooter!==footerDocked){
+   const from=previousBottom===null?0:bottom-previousBottom;
+   stopFooterDance();footerDocked=atFooter;
+   launch.classList.toggle('is-footer-docked',atFooter);
+   if(atFooter){footerDanceInterrupted=false;animateFooterArrival(from);}
+   else if(!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open){
+    launch.style.setProperty('--a11y-return-from',`${from}px`);
+    launch.classList.add('is-footer-returning');
+   }
+  }
+  previousBottom=bottom;
  }
  function schedulePosition(){if(!frame)frame=requestAnimationFrame(position);}
  // The illustration is deliberately excluded: text settings must not alter SVG geometry.
@@ -64,7 +91,18 @@
  }
  function apply(){sync();resizeText();persist();window.dispatchEvent(new Event('resize'));}
  launch.hidden=false;
+ launch.addEventListener('animationend',event=>{
+  if(event.target!==launch)return;
+  if(event.animationName==='a11y-footer-land'){
+   launch.classList.remove('is-footer-landing');
+   if(footerDocked&&!footerDanceInterrupted&&!reducedMotion()&&!document.hidden&&!panel.open)launch.classList.add('is-footer-dancing');
+  }else if(event.animationName==='a11y-footer-dance')launch.classList.remove('is-footer-dancing');
+  else if(event.animationName==='a11y-footer-return')launch.classList.remove('is-footer-returning');
+ });
+ // Stop before the user aims or taps: this must remain a dependable control.
+ for(const event of ['pointerenter','pointerdown','focus'])launch.addEventListener(event,stopFooterDance);
  launch.addEventListener('click',()=>{
+  stopFooterDance();
   panel.showModal();launch.setAttribute('aria-expanded','true');
   panel.querySelector('.dialog-close').focus({preventScroll:true});
  });
@@ -93,14 +131,18 @@
   panel.showModal();launch.setAttribute('aria-expanded','true');panel.querySelector('[data-a11y-statement]').focus({preventScroll:true});
  });
  document.addEventListener('site-motion-change',event=>{
+  if(event.detail.paused)stopFooterDance();
   state.motion=event.detail.userReduced??event.detail.paused;sync();persist();schedulePosition();
  });
- preference.addEventListener('change',sync);
+ preference.addEventListener('change',()=>{if(preference.matches)stopFooterDance();sync();schedulePosition();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFooterDance();schedulePosition();});
  document.addEventListener('site-language-change',()=>{sync();scheduleText();});
  window.addEventListener('resize',()=>{schedulePosition();scheduleText();},{passive:true});
  window.addEventListener('scroll',schedulePosition,{passive:true});
  window.visualViewport?.addEventListener('resize',schedulePosition,{passive:true});
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedulePosition).observe(contact);
+ if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(schedulePosition);observer.observe(contact);if(footer)observer.observe(footer);
+ }
  // Contact layout changes on scroll, translation, focus and mobile dock transitions.
  new MutationObserver(schedulePosition).observe(contact,{attributes:true,attributeFilter:['style','class']});
  new MutationObserver(schedulePosition).observe(document.body,{attributes:true,attributeFilter:['class']});
