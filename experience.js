@@ -180,6 +180,12 @@ function mobileBarState(){
 }
 new IntersectionObserver(entries=>{contactVisible=entries[0].isIntersecting;document.querySelector('#contact').classList.toggle('contact-visible',contactVisible);mobileBarState();},{threshold:0}).observe(document.querySelector('#contact'));
 new IntersectionObserver(entries=>{footerVisible=entries[0].isIntersecting;mobileBarState();},{threshold:0}).observe(document.querySelector('footer'));
+// Only the small decorative loops need pausing; the contact section itself
+// can span more than a screen, so observe the actual artwork, not the section.
+const decorativeMotionObserver=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)target.classList.toggle('is-motion-offscreen',!isIntersecting);
+});
+document.querySelectorAll('.contact-visual,.cinema-discover').forEach(el=>decorativeMotionObserver.observe(el));
 positionFloatingContact();
 window.addEventListener('resize',mobileBarState,{passive:true});
 window.addEventListener('scroll',mobileBarState,{passive:true});document.addEventListener('focusin',mobileBarState);document.addEventListener('focusout',()=>requestAnimationFrame(mobileBarState));mobileBarState();
