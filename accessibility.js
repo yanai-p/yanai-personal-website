@@ -29,6 +29,18 @@
  }
  function animateFooterArrival(from){
   if(reducedMotion()||document.hidden||launch.matches(':hover')||document.activeElement===launch||panel.open)return;
+  // A fresh, bounded improvisation on each visit: mostly jumping, little travel.
+  launch.style.setProperty('--a11y-dance-duration',`${(3.5+Math.random()*.6).toFixed(2)}s`);
+  let previous='0px';
+  for(let hop=1;hop<=6;hop++){
+   const ratio=(Math.random()*1.4-.4).toFixed(3);
+   const next=hop===6?'0px':`clamp(calc(var(--a11y-left-room)*-1),calc(var(--a11y-roam)*${ratio}),var(--a11y-roam))`;
+   launch.style.setProperty(`--a11y-step-${hop}`,next);
+   launch.style.setProperty(`--a11y-apex-${hop}`,`calc((${previous} + ${next}) / 2)`);
+   launch.style.setProperty(`--a11y-height-${hop}`,`calc(var(--a11y-hop)*-${(.7+Math.random()*.3).toFixed(3)})`);
+   launch.style.setProperty(`--a11y-tilt-${hop}`,`${(Math.random()*28-14).toFixed(1)}deg`);
+   previous=next;
+  }
   launch.style.setProperty('--a11y-drop-from',`${from}px`);
   launch.classList.add('is-footer-landing');
  }
@@ -45,8 +57,9 @@
   const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top)):restBottom;
   root.style.setProperty('--a11y-left',`${left}px`);
   root.style.setProperty('--a11y-bottom',`${bottom}px`);
-  launch.style.setProperty('--a11y-roam',`${Math.max(0,Math.min(320,innerWidth*.32,innerWidth-left-60))}px`);
-  launch.style.setProperty('--a11y-hop',`${Math.max(0,Math.min(innerWidth<=600?24:34,innerHeight-bottom-56))}px`);
+  launch.style.setProperty('--a11y-roam',`${Math.max(0,Math.min(innerWidth<=600?48:72,innerWidth-left-60))}px`);
+  launch.style.setProperty('--a11y-left-room',`${Math.max(0,Math.min(24,left-16))}px`);
+  launch.style.setProperty('--a11y-hop',`${Math.max(0,Math.min(innerWidth<=600?44:60,innerHeight-bottom-56))}px`);
   if(atFooter!==footerDocked){
    const from=previousBottom===null?0:bottom-previousBottom;
    const pose=getComputedStyle(launch).transform;

@@ -8,7 +8,7 @@
 /* One little greeting per footer visit: land, dance, then stay still. */
 .accessibility-launch.is-footer-docked{transform-origin:50% 100%}
 .accessibility-launch.is-footer-landing{animation:a11y-footer-land .68s both}
-.accessibility-launch.is-footer-dancing{animation:a11y-footer-dance 4.2s ease-in-out both}
+.accessibility-launch.is-footer-dancing{animation:a11y-footer-dance var(--a11y-dance-duration,3.8s) ease-in-out both}
 .accessibility-launch.is-footer-returning{animation:a11y-footer-return .34s cubic-bezier(.22,1,.36,1) both}
 @keyframes a11y-footer-land{
  0%{transform:translateY(var(--a11y-drop-from,0px));animation-timing-function:cubic-bezier(.55,.05,.85,.55)}
@@ -18,18 +18,18 @@
 }
 @keyframes a11y-footer-dance{
  0%,100%{transform:translate(0,0) rotate(0) scale(1)}
- 8%{transform:translate(calc(var(--a11y-roam)*.13),calc(var(--a11y-hop)*-.8)) rotate(10deg) scale(.96,1.04)}
- 16%{transform:translate(calc(var(--a11y-roam)*.26),0) rotate(-4deg) scale(1.10,.90)}
- 24%{transform:translate(calc(var(--a11y-roam)*.43),calc(var(--a11y-hop)*-1)) rotate(-11deg) scale(.96,1.04)}
- 32%{transform:translate(calc(var(--a11y-roam)*.60),0) rotate(4deg) scale(1.10,.90)}
- 40%{transform:translate(calc(var(--a11y-roam)*.80),calc(var(--a11y-hop)*-.85)) rotate(12deg) scale(.96,1.04)}
- 48%{transform:translate(var(--a11y-roam),0) rotate(0) scale(1.12,.88)}
- 56%{transform:translate(calc(var(--a11y-roam)*.83),calc(var(--a11y-hop)*-1)) rotate(-12deg) scale(.96,1.04)}
- 64%{transform:translate(calc(var(--a11y-roam)*.65),0) rotate(4deg) scale(1.10,.90)}
- 72%{transform:translate(calc(var(--a11y-roam)*.45),calc(var(--a11y-hop)*-.9)) rotate(11deg) scale(.96,1.04)}
- 80%{transform:translate(calc(var(--a11y-roam)*.26),0) rotate(-4deg) scale(1.10,.90)}
- 88%{transform:translate(calc(var(--a11y-roam)*.12),calc(var(--a11y-hop)*-.65)) rotate(-9deg) scale(.97,1.03)}
- 95%{transform:translate(0,0) rotate(0) scale(1.06,.94)}
+ 8%{transform:translate(var(--a11y-apex-1),var(--a11y-height-1)) rotate(var(--a11y-tilt-1)) scale(.96,1.04)}
+ 16%{transform:translate(var(--a11y-step-1),0) rotate(0) scale(1.10,.90)}
+ 24%{transform:translate(var(--a11y-apex-2),var(--a11y-height-2)) rotate(var(--a11y-tilt-2)) scale(.96,1.04)}
+ 32%{transform:translate(var(--a11y-step-2),0) rotate(0) scale(1.10,.90)}
+ 40%{transform:translate(var(--a11y-apex-3),var(--a11y-height-3)) rotate(var(--a11y-tilt-3)) scale(.96,1.04)}
+ 48%{transform:translate(var(--a11y-step-3),0) rotate(0) scale(1.10,.90)}
+ 56%{transform:translate(var(--a11y-apex-4),var(--a11y-height-4)) rotate(var(--a11y-tilt-4)) scale(.96,1.04)}
+ 64%{transform:translate(var(--a11y-step-4),0) rotate(0) scale(1.10,.90)}
+ 72%{transform:translate(var(--a11y-apex-5),var(--a11y-height-5)) rotate(var(--a11y-tilt-5)) scale(.96,1.04)}
+ 80%{transform:translate(var(--a11y-step-5),0) rotate(0) scale(1.10,.90)}
+ 88%{transform:translate(var(--a11y-apex-6),var(--a11y-height-6)) rotate(var(--a11y-tilt-6)) scale(.96,1.04)}
+ 95%{transform:translate(var(--a11y-step-6),0) rotate(0) scale(1.10,.90)}
 }
 @keyframes a11y-footer-return{from{transform:var(--a11y-return-transform,translateY(var(--a11y-return-from,0px)))}to{transform:translateY(0)}}
 .accessibility-launch:is(:hover,:focus,[aria-expanded=true]){animation-play-state:paused}
