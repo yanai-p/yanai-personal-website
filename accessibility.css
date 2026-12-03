@@ -3,6 +3,17 @@
 .accessibility-launch{position:fixed;left:var(--a11y-left);bottom:var(--a11y-bottom);z-index:21;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #a5b994;border-radius:14px;background:#faf9f3;color:#153e34;box-shadow:0 3px 14px #082b2320;cursor:pointer;transition:background .18s,box-shadow .18s}
 .accessibility-launch[hidden]{display:none}
 .accessibility-launch svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+/* Static, welcoming silhouette at rest. Keep a held scene on-screen while
+   the pointer or keyboard opens the real button. The rig is never focusable. */
+.accessibility-launch .a11y-rest-icon{width:32px;height:32px;pointer-events:none;stroke-width:2.55}
+.accessibility-launch .a11y-rest-icon circle{fill:currentColor;stroke:none}
+.accessibility-launch > .a11y-figure{display:none}
+.accessibility-launch:is(.is-desktop-scene,.is-mobile-scene,.is-scene-settled) > .a11y-figure,
+.accessibility-launch:has(> .a11y-figure [data-figure-part][style*="transform:"]) > .a11y-figure,
+.accessibility-launch:has(> .a11y-figure[style*="transform:"]) > .a11y-figure{display:block}
+.accessibility-launch:is(.is-desktop-scene,.is-mobile-scene,.is-scene-settled) > .a11y-rest-icon,
+.accessibility-launch:has(> .a11y-figure [data-figure-part][style*="transform:"]) > .a11y-rest-icon,
+.accessibility-launch:has(> .a11y-figure[style*="transform:"]) > .a11y-rest-icon{display:none}
 .accessibility-launch:hover,.accessibility-launch[aria-expanded=true]{background:#eaf2d8;box-shadow:0 4px 18px #082b2330}
 .accessibility-launch.has-preferences::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;width:5px;height:5px;border-radius:50%;background:#426c2a}
 /* Both scenes share this anchor and the same return and control behavior. */
