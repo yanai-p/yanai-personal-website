@@ -18,8 +18,13 @@
  const footer=document.querySelector('footer');
  let frame=0, textFrame=0, footerDocked=false, previousBottom=null, footerDanceInterrupted=false;
  const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
- function stopFooterDance(){
+ function stopFooterDance(holdPosition=false){
   footerDanceInterrupted=true;
+  // Freeze where the user found it; a wider stroll must never dodge their tap.
+  if(holdPosition&&footerDocked){
+   const pose=getComputedStyle(launch).transform;
+   if(pose&&pose!=='none')launch.style.transform=pose;
+  }else launch.style.removeProperty('transform');
   launch.classList.remove('is-footer-landing','is-footer-dancing','is-footer-returning');
  }
  function animateFooterArrival(from){
@@ -40,13 +45,17 @@
   const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top)):restBottom;
   root.style.setProperty('--a11y-left',`${left}px`);
   root.style.setProperty('--a11y-bottom',`${bottom}px`);
+  launch.style.setProperty('--a11y-roam',`${Math.max(0,Math.min(320,innerWidth*.32,innerWidth-left-60))}px`);
+  launch.style.setProperty('--a11y-hop',`${Math.max(0,Math.min(innerWidth<=600?24:34,innerHeight-bottom-56))}px`);
   if(atFooter!==footerDocked){
    const from=previousBottom===null?0:bottom-previousBottom;
+   const pose=getComputedStyle(launch).transform;
    stopFooterDance();footerDocked=atFooter;
    launch.classList.toggle('is-footer-docked',atFooter);
    if(atFooter){footerDanceInterrupted=false;animateFooterArrival(from);}
    else if(!reducedMotion()&&!document.hidden&&document.activeElement!==launch&&!panel.open){
     launch.style.setProperty('--a11y-return-from',`${from}px`);
+    launch.style.setProperty('--a11y-return-transform',`translateY(${from}px) ${pose&&pose!=='none'?pose:''}`.trim());
     launch.classList.add('is-footer-returning');
    }
   }
@@ -100,9 +109,9 @@
   else if(event.animationName==='a11y-footer-return')launch.classList.remove('is-footer-returning');
  });
  // Stop before the user aims or taps: this must remain a dependable control.
- for(const event of ['pointerenter','pointerdown','focus'])launch.addEventListener(event,stopFooterDance);
+ for(const event of ['pointerenter','pointerdown','focus'])launch.addEventListener(event,()=>stopFooterDance(true));
  launch.addEventListener('click',()=>{
-  stopFooterDance();
+  stopFooterDance(true);
   panel.showModal();launch.setAttribute('aria-expanded','true');
   panel.querySelector('.dialog-close').focus({preventScroll:true});
  });

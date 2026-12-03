@@ -8,26 +8,31 @@
 /* One little greeting per footer visit: land, dance, then stay still. */
 .accessibility-launch.is-footer-docked{transform-origin:50% 100%}
 .accessibility-launch.is-footer-landing{animation:a11y-footer-land .68s both}
-.accessibility-launch.is-footer-dancing{animation:a11y-footer-dance 3.6s ease-in-out both}
+.accessibility-launch.is-footer-dancing{animation:a11y-footer-dance 4.2s ease-in-out both}
 .accessibility-launch.is-footer-returning{animation:a11y-footer-return .34s cubic-bezier(.22,1,.36,1) both}
 @keyframes a11y-footer-land{
  0%{transform:translateY(var(--a11y-drop-from,0px));animation-timing-function:cubic-bezier(.55,.05,.85,.55)}
- 58%{transform:translateY(0) scale(1.08,.92);animation-timing-function:ease-out}
- 78%{transform:translateY(-7px) scale(.98,1.02);animation-timing-function:ease-in}
+ 58%{transform:translateY(0) scale(1.12,.88);animation-timing-function:ease-out}
+ 78%{transform:translateY(calc(var(--a11y-hop,28px)*-.45)) scale(.96,1.04);animation-timing-function:ease-in}
  100%{transform:translateY(0) scale(1)}
 }
 @keyframes a11y-footer-dance{
- 0%,100%{transform:translate(0,0) rotate(0)}
- 12%{transform:translate(-7px,-2px) rotate(-8deg)}
- 25%{transform:translate(8px,-6px) rotate(9deg)}
- 38%{transform:translate(-5px,-9px) rotate(-6deg)}
- 50%{transform:translate(0,0) rotate(0)}
- 63%{transform:translate(8px,-3px) rotate(8deg)}
- 76%{transform:translate(-7px,-7px) rotate(-9deg)}
- 89%{transform:translate(4px,-4px) rotate(5deg)}
+ 0%,100%{transform:translate(0,0) rotate(0) scale(1)}
+ 8%{transform:translate(calc(var(--a11y-roam)*.13),calc(var(--a11y-hop)*-.8)) rotate(10deg) scale(.96,1.04)}
+ 16%{transform:translate(calc(var(--a11y-roam)*.26),0) rotate(-4deg) scale(1.10,.90)}
+ 24%{transform:translate(calc(var(--a11y-roam)*.43),calc(var(--a11y-hop)*-1)) rotate(-11deg) scale(.96,1.04)}
+ 32%{transform:translate(calc(var(--a11y-roam)*.60),0) rotate(4deg) scale(1.10,.90)}
+ 40%{transform:translate(calc(var(--a11y-roam)*.80),calc(var(--a11y-hop)*-.85)) rotate(12deg) scale(.96,1.04)}
+ 48%{transform:translate(var(--a11y-roam),0) rotate(0) scale(1.12,.88)}
+ 56%{transform:translate(calc(var(--a11y-roam)*.83),calc(var(--a11y-hop)*-1)) rotate(-12deg) scale(.96,1.04)}
+ 64%{transform:translate(calc(var(--a11y-roam)*.65),0) rotate(4deg) scale(1.10,.90)}
+ 72%{transform:translate(calc(var(--a11y-roam)*.45),calc(var(--a11y-hop)*-.9)) rotate(11deg) scale(.96,1.04)}
+ 80%{transform:translate(calc(var(--a11y-roam)*.26),0) rotate(-4deg) scale(1.10,.90)}
+ 88%{transform:translate(calc(var(--a11y-roam)*.12),calc(var(--a11y-hop)*-.65)) rotate(-9deg) scale(.97,1.03)}
+ 95%{transform:translate(0,0) rotate(0) scale(1.06,.94)}
 }
-@keyframes a11y-footer-return{from{transform:translateY(var(--a11y-return-from,0px))}to{transform:translateY(0)}}
-.accessibility-launch:is(:hover,:focus,[aria-expanded=true]){animation:none}
+@keyframes a11y-footer-return{from{transform:var(--a11y-return-transform,translateY(var(--a11y-return-from,0px)))}to{transform:translateY(0)}}
+.accessibility-launch:is(:hover,:focus,[aria-expanded=true]){animation-play-state:paused}
 .motion-off .accessibility-launch{animation:none!important}
 @media(prefers-reduced-motion:reduce){.accessibility-launch{animation:none!important}}
 #accessibility-tools{position:fixed;inset:auto auto 20px 20px;margin:0;width:min(370px,calc(100vw - 40px));max-height:calc(100dvh - 40px);padding:0;border:1px solid #c5d2b8;border-radius:22px;background:#faf9f3;color:#153e34;box-shadow:0 18px 70px #082b2340;overflow:auto;overscroll-behavior:contain;text-align:start}
