@@ -1,41 +1,10 @@
-/* Five beats: establish the site, fit the hard hat, set the formwork, lock it,
-   then hold the completed work so a person arriving late can still read it. */
-.a11y-story-mobile{--ys-time:8.2s}
+/* Mobile hill, tree and surveyed ground reveal. The shared rig tells the crate story. */
 .a11y-story-mobile svg{overflow:hidden;stroke-linecap:round}
-.ys-cap-grip,.ys-cap-head{opacity:0}
 @media(max-width:600px) and (prefers-reduced-motion:no-preference){
- .a11y-story-mobile.is-playing :is(.ys-sky,.ys-tree,.ys-ground,.ys-datum,.ys-crane,.ys-lift,.ys-worker,.ys-cap-bench,
-  .ys-panel,.ys-sling,.ys-hook,.ys-cable,.ys-braces,.ys-clamp,.ys-dust,.ys-hit,.ys-body,.ys-head,.ys-left,.ys-right,
-  .ys-cap-grip,.ys-cap-head,.ys-leg-a,.ys-leg-b){
-   transform-box:view-box;animation-duration:var(--ys-time);animation-fill-mode:both;
-   animation-timing-function:cubic-bezier(.42,0,.25,1);
- }
+ .a11y-story-mobile.is-playing :is(.ys-sky,.ys-tree,.ys-datum){transform-box:view-box;animation-duration:var(--pack-duration);animation-fill-mode:both;animation-timing-function:cubic-bezier(.42,0,.25,1)}
  .a11y-story-mobile.is-playing .ys-sky{animation-name:ys-sky-in;transform-origin:160px 137px}
  .a11y-story-mobile.is-playing .ys-tree{animation-name:ys-tree-in}
  .a11y-story-mobile.is-playing .ys-datum{animation-name:ys-datum-in}
- .a11y-story-mobile.is-playing .ys-ground{animation-name:ys-ground-in}
- .a11y-story-mobile.is-playing .ys-crane{animation-name:ys-crane-in;transform-origin:248px 132px}
- .a11y-story-mobile.is-playing .ys-lift{animation-name:ys-show-lift}
- .a11y-story-mobile.is-playing .ys-panel{animation-name:ys-lower;transform-origin:184px 69px}
- .a11y-story-mobile.is-playing .ys-sling{animation-name:ys-release}
- .a11y-story-mobile.is-playing .ys-hook{animation-name:ys-hoist}
- .a11y-story-mobile.is-playing .ys-cable{animation-name:ys-line;transform-origin:184px 43px}
- .a11y-story-mobile.is-playing .ys-braces{animation-name:ys-prop}
- .a11y-story-mobile.is-playing .ys-clamp{animation-name:ys-lock;transform-origin:148px 105px}
- .a11y-story-mobile.is-playing .ys-dust{animation-name:ys-set-down;transform-origin:183px 128px}
- .a11y-story-mobile.is-playing .ys-hit{animation-name:ys-confirm;transform-origin:140px 97px}
- .a11y-story-mobile.is-playing .ys-worker{animation-name:ys-walk;transform-origin:80px 132px}
- .a11y-story-mobile.is-playing .ys-body{animation-name:ys-weight;transform-origin:80px 112px}
- .a11y-story-mobile.is-playing .ys-head{animation-name:ys-glance;transform-origin:79px 89px}
- .a11y-story-mobile.is-playing .ys-left{animation-name:ys-lift-arm;transform-origin:72px 96px}
- .a11y-story-mobile.is-playing .ys-right{animation-name:ys-hand-signal;transform-origin:86px 98px}
- .a11y-story-mobile.is-playing .ys-leg-a{animation-name:ys-step-a;transform-origin:78px 112px}
- .a11y-story-mobile.is-playing .ys-leg-b{animation-name:ys-step-b;transform-origin:83px 112px}
- .a11y-story-mobile.is-playing .ys-cap-bench{animation-name:ys-pickup}
- .a11y-story-mobile.is-playing .ys-cap-grip{animation-name:ys-carry;transform-origin:54px 107px}
- .a11y-story-mobile.is-playing .ys-cap-head{animation-name:ys-wear}
-  /* Coarse-pointer devices can have large browser chrome. Nothing extends
-     outside the stage, and none of the scenery is a hit target. */
 }
 @keyframes ys-sky-in{
  0%{opacity:0;transform:scale(.93,.73)}
@@ -49,108 +18,4 @@
  0%{opacity:0;transform:scaleX(.8)}
  7%,42%{opacity:.67;transform:none}
  68%,100%{opacity:.25;transform:none}
-}
-@keyframes ys-ground-in{
- 0%,5%{opacity:0;transform:translateY(5px)}
- 16%,100%{opacity:1;transform:none}
-}
-@keyframes ys-crane-in{
- 0%,13%{opacity:0;transform:scaleY(.93) translateY(5px)}
- 28%,100%{opacity:1;transform:none}
-}
-@keyframes ys-show-lift{0%,30%{opacity:0}39%,100%{opacity:1}}
-/* Hook and cable share a linear 0–22px span, with the panel pivot at the hook. */
-@keyframes ys-lower{
- 0%,46%{transform:translateY(-19.8px) rotate(-3deg)}
- 58%{transform:translateY(-4px) rotate(1.2deg)}
- 64%,100%{transform:none}
-}
-@keyframes ys-hoist{
- 0%,46%{transform:translateY(-19.8px)}
- 58%{transform:translateY(-4px)}
- 64%,80%{transform:none}
- 91%,100%{transform:translateY(-16px)}
-}
-@keyframes ys-line{
- 0%,46%{transform:scaleY(.1)}
- 58%{transform:scaleY(.81818)}
- 64%,80%{transform:none}
- 91%,100%{transform:scaleY(.27273)}
-}
-@keyframes ys-prop{
- 0%,60%{opacity:0;transform:translate(7px,1px)}
- 67%,100%{opacity:1;transform:none}
-}
-@keyframes ys-lock{
- 0%,71%{transform:rotate(-32deg)}
- 73%{transform:rotate(-21deg)}
- 77%,100%{transform:none}
-}
-@keyframes ys-release{0%,79%{opacity:1}84%,100%{opacity:0}}
-@keyframes ys-set-down{
- 0%,62%{opacity:0;transform:scale(.6)}
- 65%{opacity:.69;transform:none}
- 73%,100%{opacity:0;transform:translateY(-4px) scale(1.34,.84)}
-}
-@keyframes ys-confirm{
- 0%,76%{opacity:0;transform:scale(.6)}
- 79%,82%{opacity:1;transform:none}
- 88%,100%{opacity:0;transform:scale(1.13)}
-}
-@keyframes ys-walk{
- 0%,8%{opacity:0;transform:translate(-15px,-13px)}
- 15%{opacity:1;transform:translate(0,1px) scaleY(.93)}
- 19%,55%{opacity:1;transform:none}
- 60%{transform:translate(10px,-2px)}
- 65%{transform:translate(19px,0)}
- 69%{transform:translate(28px,-1px)}
- 73%,83%{transform:translate(32px,0)}
- 94%,100%{transform:translate(28px,0)}
-}
-@keyframes ys-weight{
- 0%,14%,20%,38%,100%{transform:none}
- 23%{transform:rotate(-2deg)}
- 71%,78%{transform:rotate(4deg)}
- 91%{transform:none}
-}
-@keyframes ys-glance{
- 0%,18%,38%,49%,100%{transform:none}
- 22%{transform:rotate(-7deg)}
- 43%{transform:rotate(5deg)}
- 78%,86%{transform:rotate(5deg)}
-}
-@keyframes ys-lift-arm{
- 0%,15%{transform:rotate(-48deg)}
- 22%,24%{transform:none}
- 37%,41%{transform:rotate(145deg)}
- 46%,100%{transform:rotate(-36deg)}
-}
-@keyframes ys-pickup{0%,10%{opacity:0}15%,23.7%{opacity:1}24%,100%{opacity:0}}
-@keyframes ys-carry{
- 0%,23.7%{opacity:0;transform:none}
- 24%{opacity:1;transform:none}
- 37%,40.8%{opacity:1;transform:rotate(-145deg)}
- 41%,100%{opacity:0;transform:rotate(-145deg)}
-}
-@keyframes ys-wear{0%,40.8%{opacity:0}41%,100%{opacity:1}}
-@keyframes ys-hand-signal{
- 0%,35%{transform:rotate(39deg)}
- 43%{transform:rotate(-57deg)}
- 49%{transform:rotate(-43deg)}
- 55%{transform:rotate(-53deg)}
- 62%,69%{transform:rotate(16deg)}
- 73%{transform:rotate(-6deg)}
- 77%,80%{transform:rotate(5deg)}
- 88%{transform:rotate(-34deg)}
- 96%,100%{transform:rotate(28deg)}
-}
-@keyframes ys-step-a{
- 0%,14%,56%,100%{transform:none}
- 60%,68%{transform:rotate(17deg)}
- 64%,73%{transform:none}
-}
-@keyframes ys-step-b{
- 0%,14%,56%,100%{transform:none}
- 62%,70%{transform:rotate(-18deg)}
- 65%,74%{transform:none}
 }
