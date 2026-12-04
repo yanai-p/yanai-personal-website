@@ -16,16 +16,15 @@
  const preference=matchMedia('(prefers-reduced-motion: reduce)');
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
  const footer=document.querySelector('footer');
- const storyStages={desktop:document.querySelector('[data-a11y-story="desktop"]'),mobile:document.querySelector('[data-a11y-story="mobile"]')};
- if(storyStages.desktop||storyStages.mobile)root.classList.add('a11y-story-ready');
- let frame=0, textFrame=0, footerDocked=false, previousBottom=null, activeStory=null, mobileLayout=null, played=false;
+ const art=document.querySelector('.a11y-miniature'), content=document.querySelector('#contact .contact-grid');
+ const scene=art&&window.YanaiMiniature?.attach(art,launch);
+ const forcedColors=matchMedia('(forced-colors: active)');
+ let frame=0, textFrame=0, footerDocked=false, previousBottom=null, played=false;
  const reducedMotion=()=>preference.matches||root.classList.contains('motion-off');
  function setGeometry(element,name,value){
   if(element.style.getPropertyValue(name)!==value)element.style.setProperty(name,value);
  }
- function stopFooterScene(){
-  activeStory?.classList.remove('is-playing');activeStory=null;
- }
+ function stopFooterScene(){scene?.stop();}
  function position(){
   frame=0;
   const box=contact.getBoundingClientRect();
@@ -38,17 +37,13 @@
   const approachDepth=footerDocked?16:Math.min(64,Math.max(36,innerHeight*.09));
   const atFooter=!!edge&&edge.height>0&&document.body.classList.contains('footer-in-view')&&edge.bottom>0&&innerHeight-edge.top>=approachDepth;
   const bottom=atFooter?Math.max(16,Math.min(innerHeight-60,innerHeight-edge.top+(mobile?10:0))):restBottom;
-  const canAnimate=!reducedMotion()&&!document.hidden&&!root.classList.contains('a11y-contrast');
+  const canAnimate=!reducedMotion()&&!forcedColors.matches&&!document.hidden&&!root.classList.contains('a11y-contrast');
   const blocked=!canAnimate||panel.open||document.body.classList.contains('editing-form')||!!document.querySelector('dialog[open]');
-  const stage=storyStages[mobile?'mobile':'desktop'];
-  const layoutChanged=mobileLayout!==null&&mobile!==mobileLayout;
-  // The art sits in a fixed strip in the document, never on top of a control.
-  // Check the bounds before writing the new launcher position.
-  let stageVisible=false;
-  if(atFooter&&!blocked&&!layoutChanged&&stage&&(!played||activeStory)){
-   const r=stage.getBoundingClientRect(), visible=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
-   stageVisible=r.height>0&&visible>=r.height*(activeStory?0.32:0.9);
-  }
+  // Leave the CTA and footer untouched. Only run when the launcher has a clear
+  // 70px-high strip in the existing contact-section padding.
+  const y=innerHeight-bottom;
+  const clear=!!(atFooter&&!blocked&&scene&&content&&left>=6&&left+164<=innerWidth&&
+   y<=edge.top+.5&&y-70>=Math.max(0,content.getBoundingClientRect().bottom)+2);
   setGeometry(root,'--a11y-left',`${left}px`);
   setGeometry(root,'--a11y-bottom',`${bottom}px`);
   if(atFooter!==footerDocked){
@@ -61,12 +56,10 @@
     launch.classList.add('is-footer-returning');
    }
   }
-  if(layoutChanged){stopFooterScene();played=atFooter;}
-  if(activeStory&&(!stageVisible||blocked))stopFooterScene();
-  if(atFooter&&!played&&stageVisible&&!layoutChanged){
-   activeStory=stage;stage.classList.add('is-playing');played=true;
+  if(!clear)stopFooterScene();
+  if(clear&&!played&&!launch.matches(':focus-visible')){
+   scene.play();played=true;
   }
-  mobileLayout=mobile;
   previousBottom=bottom;
  }
  function schedulePosition(){if(!frame)frame=requestAnimationFrame(position);}
@@ -111,6 +104,7 @@
  launch.addEventListener('animationend',event=>{
   if(event.target===launch&&event.animationName==='a11y-footer-return')launch.classList.remove('is-footer-returning');
  });
+ launch.addEventListener('focus',()=>{if(launch.matches(':focus-visible'))stopFooterScene();});
  launch.addEventListener('click',()=>{
   stopFooterScene();
   panel.showModal();launch.setAttribute('aria-expanded','true');
@@ -145,10 +139,12 @@
   state.motion=event.detail.userReduced??event.detail.paused;sync();persist();schedulePosition();
  });
  preference.addEventListener('change',()=>{if(preference.matches)stopFooterScene();sync();schedulePosition();});
+ forcedColors.addEventListener('change',()=>{if(forcedColors.matches)stopFooterScene();schedulePosition();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFooterScene();schedulePosition();});
  document.addEventListener('site-language-change',()=>{sync();scheduleText();});
  window.addEventListener('resize',()=>{schedulePosition();scheduleText();},{passive:true});
  window.addEventListener('scroll',schedulePosition,{passive:true});
+ document.addEventListener('focusin',schedulePosition);
  window.visualViewport?.addEventListener('resize',schedulePosition,{passive:true});
  if(typeof ResizeObserver!=='undefined'){
   const observer=new ResizeObserver(schedulePosition);observer.observe(contact);if(footer)observer.observe(footer);
