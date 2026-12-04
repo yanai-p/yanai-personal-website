@@ -34,24 +34,28 @@
  const body=[
   [0,28,51.3,0],[.42,28,51.3,0],
   [.51,28,53.6,0],[.62,28,40.8,0],[.72,28,51.8,0],[.81,28,53,1.1],
-  [.93,41,32,2.3],[1.03,52,34,2.1],[1.15,64,48.5,1],
+  // One grounded step, a loaded knee, then a short hop under the cab roof.
+  [.90,35.5,51.7,1.65],[.94,38,53.7,2.2],[.972,42,49,2.55],
+  [1.036,51,43.6,2.25],[1.15,64,48.5,1],
   [1.26,63,49.4,.4],[2.68,63,48.8,.4],[2.76,63,49.5,-1.5],
   [2.92,79,35.8,-2.6],[3.10,63,51.8,-1.2],
   [3.20,55,51.6,-1.3],[3.33,43,33.6,-1.6],[3.53,28,52.9,0],
   [3.70,28,51.3,0],[END,28,51.3,0]
  ];
- // One floor contact on landing and on the short push-off back to the cube.
- // The airborne feet and the two footprints are independent of the hip.
+ // Independent foot paths keep the lead foot planted through takeoff,
+ // then tuck both feet before they clear the side of the cab.
  const feetL=[
   [0,22.65,floor],[.51,22.65,floor],[.62,24,48.5],[.72,22.65,floor],
-  [.81,22.65,floor],[.93,36,39],[1.03,47,39.5],[1.15,66,54],
+  [.81,22.65,floor],[.857,27,55.7],[.905,33,57.2],[.954,35,55.2],
+  [1.033,48,51],[1.15,66,54],
   [1.26,68,52.5],[2.76,68,52.5],
   [2.92,83,42],[3.10,66,floor],[3.20,60,floor],[3.33,47,39],
   [3.53,33.35,floor],[3.70,33.35,floor]
  ];
  const feetR=[
   [0,33.35,floor],[.51,33.35,floor],[.62,33.5,47],[.72,33.35,floor],
-  [.81,33.35,floor],[.93,45,39],[1.03,56,39.5],[1.15,70,54.5],
+  [.81,33.35,floor],[.853,37.5,54.7],[.90,41.5,floor],[.953,41.5,floor],
+  [1.038,55,47.4],[1.15,70,54.5],
   [1.26,71,54],[2.76,71,54],
   [2.92,77,43],[3.10,59,floor],[3.20,59,floor],[3.33,39.5,40],
   [3.53,22.65,floor],[3.70,22.65,floor]
@@ -64,7 +68,9 @@
   return [a[0]+dx*share-dy/d*h,a[1]+dy*share+dx/d*h];
  }
  function pose(t){
-  const dx=travel(t), [px,y,lean]=sample(body,t);
+  const dx=travel(t), [baseX,y,lean]=sample(body,t);
+  // Keep horizontal momentum through the apex; only height reverses there.
+  const px=t>.94&&t<1.15?mix(38,64,ramp(t,.94,1.15)):baseX;
   const offset=t<=2.76?dx:28*(1-ramp(t,2.76,2.92)),x=px+offset;
   const hip=v(x,y),head=v(x+lean,y-12.1);
   const farShoulder=v(x+lean-1.1,y-6.7),nearShoulder=v(x+lean+1.25,y-6.1);
@@ -87,7 +93,7 @@
   near=lerp(near,v(hat[0]+2.8,hat[1]),Math.max(reachHat,brim));
   const pushLid=ramp(t,.49,.61)*(1-ramp(t,.64,.72));
   far=lerp(far,v(24,26-ramp(t,.55,.65)*3),pushLid);
-  const leap=ramp(t,.83,.92)*(1-ramp(t,1.015,1.16));
+  const leap=ramp(t,.935,.994)*(1-ramp(t,1.015,1.16));
   near=lerp(near,v(x+9,y-9),leap);far=lerp(far,v(x-7,y-7),leap);
   const grasp=ramp(t,1.10,1.31)*(1-ramp(t,2.66,2.78));
   near=lerp(near,v(75.1+dx,40),grasp);
