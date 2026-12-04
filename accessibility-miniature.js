@@ -73,7 +73,6 @@
   // joint() offsets knees toward -x for a positive bend. Flip that sign
   // for travel to the right and reverse it when the driver turns left.
   const legDirection=mix(1,-1,ramp(t,2.72,2.89));
-  const toe=legDirection*ramp(t,.82,1.09)*(1-ramp(t,3.44,3.61));
   let near=v(x+facing*5.6,y+2),far=v(x-facing*4.9,y+1.7);
   const reachHat=ramp(t,.06,.2)*(1-ramp(t,.42,.51));
   const brim=ramp(t,.72,.805)*(1-ramp(t,.83,.90));
@@ -111,15 +110,24 @@
   const tick=ramp(t,2.53,2.64)*(1-ramp(t,2.95,3.20));
   return {hip,head,farShoulder,nearShoulder,near,far,a,b,
    aJoint:joint(hip,a,5.35,-legDirection),bJoint:joint(hip,b,5.35,-legDirection),
-   aToe:v(a[0]+toe*1.45,a[1]),bToe:v(b[0]+toe*1.85,b[1]),
    nearJoint:joint(nearShoulder,near,6,1),farJoint:joint(farShoulder,far,6,-1),
    dx,machine,pallet,payload,lift,hat,spin,helmetAlpha,hatch,deco,tick,rest};
+ }
+ const xy=([x,y])=>x.toFixed(2)+' '+y.toFixed(2);
+ function legStroke(hip,knee,foot,sign,rest,straight){
+  if(rest>.999)return 'M'+xy(hip)+'L'+xy(v(hip[0]+sign*5.35,hip[1]+7.1));
+  // Keep the direction in the bend, not in a right-angled toe. A single
+  // rounded curve has neither a hard knee corner nor a horizontal hook.
+  const start=v(hip[0]+sign*.5*(1-straight),hip[1]);
+  const mid=lerp(start,foot,.5),bend=lerp(mid,knee,1.27*(1-straight));
+  const within=(x,a,b)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),x));
+  const control=v(within(bend[0],start[0],foot[0]),within(bend[1],start[1],foot[1]));
+  return 'M'+xy(start)+'Q'+xy(control)+' '+xy(foot);
  }
  function attach(svg,button){
   const parts=Object.fromEntries([...svg.querySelectorAll('[data-mini]')].map(e=>[e.dataset.mini,e]));
   if(!parts.head||!parts['near-arm'])return null;
   const attr=(e,k,x)=>e.setAttribute(k,typeof x==='number'?String(Math.round(x*100)/100):x);
-  const xy=([x,y])=>`${x.toFixed(2)} ${y.toFixed(2)}`;
   const poly=(a,b,c)=>`M${xy(a)}L${xy(b)} ${xy(c)}`;
   const line=(a,b)=>`M${xy(a)}L${xy(b)}`;
   let id=0,start=0,last=-1,playing=false;
@@ -129,12 +137,8 @@
    attr(parts.head,'cx',head[0]);attr(parts.head,'cy',head[1]);
    attr(parts.body,'d',line(v(head[0],head[1]+5.2),hip));
    const straight=Math.max(rest,1-ramp(t,.39,.51));
-   const leg=(knee,foot,toe,sign)=>rest>.999
-    ?line(hip,v(hip[0]+sign*5.35,hip[1]+7.1))
-    :poly(hip,lerp(knee,lerp(hip,foot,.5),straight),foot)
-     +(Math.abs(toe[0]-foot[0])>.08?'L'+xy(toe):'');
-   attr(parts['far-leg'],'d',leg(p.aJoint,p.a,p.aToe,-1));
-   attr(parts['near-leg'],'d',leg(p.bJoint,p.b,p.bToe,1));
+   attr(parts['far-leg'],'d',legStroke(hip,p.aJoint,p.a,-1,rest,straight));
+   attr(parts['near-leg'],'d',legStroke(hip,p.bJoint,p.b,1,rest,straight));
    const shoulder=v(hip[0],hip[1]-6.2);
    function arm(which,s,j,h,sign){
     const a=lerp(s,shoulder,rest), b=lerp(j,v(hip[0]+sign*6.95,hip[1]-6.95),rest);
@@ -184,7 +188,7 @@
   }
   return {play,stop};
  }
- const api={attach,pose,sourceTime,duration:RUN};
+ const api={attach,pose,legStroke,sourceTime,duration:RUN};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else scope.YanaiMiniature=api;
 })(globalThis);
