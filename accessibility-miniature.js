@@ -1,7 +1,19 @@
 /* One original accessibility silhouette, one timeline, one anchor at every width. */
 ((scope) => {
  'use strict';
- const END=4.12, floor=58.4;
+ const END=4.12, RUN=5.12, floor=58.4;
+ // Keep the two jumps brisk and give the mechanical lift and set-down
+ // more time to read. [elapsed seconds, original choreography seconds]
+ const timing=[[0,0],[.42,.42],[.92,.81],[1.46,1.24],[1.68,1.34],
+  [2.87,2.28],[3.18,2.50],[3.48,2.75],[4.53,3.53],[RUN,END]];
+ function sourceTime(seconds){
+  const t=Math.max(0,Math.min(RUN,seconds));
+  for(let i=1;i<timing.length;i++){
+   const [a,p]=timing[i-1],[b,q]=timing[i];
+   if(t<=b)return p+(q-p)*(t-a)/(b-a);
+  }
+  return END;
+ }
  const clamp=v=>Math.max(0,Math.min(1,v));
  const ease=v=>{const f=clamp(v);return f*f*(3-2*f);};
  const span=(t,a,b)=>clamp((t-a)/(b-a));
@@ -58,6 +70,10 @@
   const farShoulder=v(x+lean-1.1,y-6.7),nearShoulder=v(x+lean+1.25,y-6.1);
   const a=sample(feetL,t),b=sample(feetR,t);a[0]+=offset;b[0]+=offset;
   const turn=ramp(t,2.68,2.84),facing=mix(1,-1,turn);
+  // joint() offsets knees toward -x for a positive bend. Flip that sign
+  // for travel to the right and reverse it when the driver turns left.
+  const legDirection=mix(1,-1,ramp(t,2.72,2.89));
+  const toe=legDirection*ramp(t,.82,1.09)*(1-ramp(t,3.44,3.61));
   let near=v(x+facing*5.6,y+2),far=v(x-facing*4.9,y+1.7);
   const reachHat=ramp(t,.06,.2)*(1-ramp(t,.42,.51));
   const brim=ramp(t,.72,.805)*(1-ramp(t,.83,.90));
@@ -94,7 +110,8 @@
   const helmetAlpha=ramp(t,.02,.115)*(1-ramp(t,3.42,3.52));
   const tick=ramp(t,2.53,2.64)*(1-ramp(t,2.95,3.20));
   return {hip,head,farShoulder,nearShoulder,near,far,a,b,
-   aJoint:joint(hip,a,5.35,facing),bJoint:joint(hip,b,5.35,facing),
+   aJoint:joint(hip,a,5.35,-legDirection),bJoint:joint(hip,b,5.35,-legDirection),
+   aToe:v(a[0]+toe*1.45,a[1]),bToe:v(b[0]+toe*1.85,b[1]),
    nearJoint:joint(nearShoulder,near,6,1),farJoint:joint(farShoulder,far,6,-1),
    dx,machine,pallet,payload,lift,hat,spin,helmetAlpha,hatch,deco,tick,rest};
  }
@@ -112,8 +129,12 @@
    attr(parts.head,'cx',head[0]);attr(parts.head,'cy',head[1]);
    attr(parts.body,'d',line(v(head[0],head[1]+5.2),hip));
    const straight=Math.max(rest,1-ramp(t,.39,.51));
-   attr(parts['far-leg'],'d',rest>.999?line(hip,v(hip[0]-5.35,hip[1]+7.1)):poly(hip,lerp(p.aJoint,lerp(hip,p.a,.5),straight),p.a));
-   attr(parts['near-leg'],'d',rest>.999?line(hip,v(hip[0]+5.35,hip[1]+7.1)):poly(hip,lerp(p.bJoint,lerp(hip,p.b,.5),straight),p.b));
+   const leg=(knee,foot,toe,sign)=>rest>.999
+    ?line(hip,v(hip[0]+sign*5.35,hip[1]+7.1))
+    :poly(hip,lerp(knee,lerp(hip,foot,.5),straight),foot)
+     +(Math.abs(toe[0]-foot[0])>.08?'L'+xy(toe):'');
+   attr(parts['far-leg'],'d',leg(p.aJoint,p.a,p.aToe,-1));
+   attr(parts['near-leg'],'d',leg(p.bJoint,p.b,p.bToe,1));
    const shoulder=v(hip[0],hip[1]-6.2);
    function arm(which,s,j,h,sign){
     const a=lerp(s,shoulder,rest), b=lerp(j,v(hip[0]+sign*6.95,hip[1]-6.95),rest);
@@ -154,8 +175,8 @@
   }
   function advance(now){
    const t=(now-start)/1000;
-   if(t>=END){stop();return;}
-   paint(Math.max(0,t));id=requestAnimationFrame(advance);
+   if(t>=RUN){stop();return;}
+   paint(sourceTime(t));id=requestAnimationFrame(advance);
   }
   function play(){
    stop();playing=true;paint(0);svg.removeAttribute("hidden");button.classList.add('is-performing');
@@ -163,7 +184,7 @@
   }
   return {play,stop};
  }
- const api={attach,pose,duration:END};
+ const api={attach,pose,sourceTime,duration:RUN};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else scope.YanaiMiniature=api;
 })(globalThis);
